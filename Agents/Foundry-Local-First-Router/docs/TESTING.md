@@ -19,7 +19,7 @@ This page says what each check of the repository proves, how answers are checked
 python -m unittest discover -s tests -v
 ```
 
-The 16 tests call no model and no service. Stand-ins take the place of the models, so the tests prove the rules and nothing about answer quality.
+The 20 tests call no model and no service. Stand-ins take the place of the models, so the tests prove the rules and nothing about answer quality.
 
 | Test class | Tests | What it asserts |
 |---|---:|---|
@@ -28,7 +28,8 @@ The 16 tests call no model and no service. Stand-ins take the place of the model
 | `AnswerCheck` | 2 | 26 answers, right and wrong, for the five rules: `12567` does not count as `2567`, and an honest refusal that mentions a year or a list is not taken for an invented answer |
 | `CutOff` | 2 | each question is judged with a cut-off chosen without it, in both languages; the default cut-off is the one that the saved answers give |
 | `RunningExample` | 1 | in the saved runs the byte question stays on the PC and gives 8, the PIN puzzle goes to the cloud and gives 2567, and the answer of the on-device model to the puzzle counts as wrong |
-| `Pages` | 5 | the tables of cut-offs, right answers, selectors and models on the pages show what the files in `data/` give; both languages have the same headings, tables and pictures |
+| `TwoReadings` | 2 | with two readings the score is the average over both orders of the two places; `infra/up.ps1` gives d3-lite the cut-off that belongs to its two readings |
+| `Pages` | 7 | the tables of cut-offs, right answers, selectors and models on the pages show what the files in `data/` give; both languages have the same headings, tables and pictures |
 
 ## Live check
 
@@ -75,6 +76,17 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 - **Results 2 and 3** come from `selector.jsonl` and `on_device.jsonl` through `tools/calibrate.py`; the cut-off of the puzzles from the same two runs with `--questions data/puzzles.jsonl`, saved as `selector_puzzles.jsonl` and `on_device_puzzles.jsonl`.
 - **Results 4 and 6 and the cost** come from `on_device.jsonl`, `router.jsonl` and `cloud.jsonl`, which hold the answer, the time and the tokens of every question. Memory was read from Windows as the working set of the process, during the router run.
 - **The comparison of selectors** uses the scores in `data/measured/selectors/`. To run d3-lite yourself, download it with `tools/get_selector.py --model d3-lite --to <folder>`, point `selector_path` to it and repeat the first line. kev-0.8b was asked through `DecisionSession` of the Foundry Local SDK and the Vela 3.1 models through the Python file in their own download; this repository holds their scores, not a script for them.
+- **The 240 public questions** can be measured again with the commands below. `public/` holds the results: question numbers, scores and whether the answer was right, but not the text of the questions.
+
+  ```powershell
+  & $python tools/public_questions.py --out runs/public.jsonl
+  & $python tools/collect.py selector  --questions runs/public.jsonl --out runs/public_selector.jsonl
+  & $python tools/collect.py on-device --questions runs/public.jsonl --out runs/public_on_device.jsonl
+  & $python tools/calibrate.py --questions runs/public.jsonl --selector runs/public_selector.jsonl --on-device runs/public_on_device.jsonl
+  ```
+
+- **Two readings**: add `"selector_both_orders": true` to `config.json` and run the same commands. The results are in `selectors/two-readings/` and `public/two-readings/`.
+- **The figures of the laptop** come from a Surface Laptop Studio: i7-11370H with 4 cores, 32 GB of memory and an RTX A2000 Laptop GPU with 4 GB, plugged in, with everyday programs open. Every configuration ran alone in its own process, one after another. `speed.json` holds the results, and `laptop/` the score and the time of every question.
 - **The figures for fewer CPU cores** in [MODELS.md](MODELS.md#where-the-three-models-run) come from one run each, with the program held to that many physical cores before the models were loaded. `cpu_cores.json` holds the results.
 - **The figures for llama.cpp** come from its `llama-server`, build b13793, with 8 threads and a context of 8,192 tokens, asked through `/v1/systemone`. `llama_cpp/` holds the score and the time of every question. d3-nano came as the authors' own GGUF file; d3-lite was converted with llama.cpp's `convert_hf_to_gguf.py`.
 - **The figures** of all of these are collected in [`summary.json`](../data/measured/summary.json).
@@ -83,7 +95,7 @@ d3.1-nano gave exactly the same 48 scores when the run was repeated. The runs us
 
 ## What has not been tested
 
-- A PC with a GPU or an NPU, Windows on Arm, macOS and Linux; a laptop.
+- The whole chain on a laptop, where only the selector was measured. AMD GPUs, NPUs, Windows on Arm, macOS and Linux.
 - Several questions at the same time, long documents, and conversations: every question is judged and answered on its own.
 - Languages other than English and Chinese.
 - Deleting the Azure resources with `infra/down.ps1`: only its preview, `-WhatIf`, was run. Removing the folder on the PC with `-RemoveLocal` was run and works.

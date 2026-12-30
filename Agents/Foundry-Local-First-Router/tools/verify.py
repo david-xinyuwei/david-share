@@ -49,7 +49,7 @@ def main() -> int:
         checks.append({"name": name, "status": "PASS" if ok else "FAIL", "seen": seen})
         print(f"{checks[-1]['status']}  {name}\n      {seen}", flush=True)
 
-    selector, on_device = D3Selector(config.selector_path), OnDeviceModel(config.on_device_model, config.context_tokens)
+    selector, on_device = D3Selector(config.selector_path, both_orders=config.selector_both_orders), OnDeviceModel(config.on_device_model, config.context_tokens)
     cloud = Recorder(CloudModel(config.cloud_endpoint, config.cloud_deployment, config.cloud_effort))
     router = LocalFirstRouter(selector, on_device, cloud, config.cutoff)
     try:

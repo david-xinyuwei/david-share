@@ -135,7 +135,7 @@ python tools/calibrate.py --selector data/measured/selector.jsonl --on-device da
 
 - **d3.1-nano 最稳。** 两种语言、两种问法下，区分度都在 75% 以上，其他选择器都做不到。
 - **问法的影响可能比模型还大。** 用问法 2 时，d3-lite 和 d3.1-nano 不相上下；用问法 1 时，d3-lite 判断中文题只有 57%，接近瞎猜。改了问法，就要重新测。
-- **范围有重叠。** 24 道题太少，分不出问法 2 下 d3.1-nano 和 d3-lite 谁更好，也分不出 kev-0.8b 和两个较大的 Vela 3.1 谁更好。
+- **范围有重叠。** 24 道题太少，分不出问法 2 下 d3.1-nano 和 d3-lite 谁更好，也分不出 kev-0.8b 和两个较大的 Vela 3.1 谁更好。前一个问题，[下一节](#d31-nano-和-d3-lite288-道题)用 288 道题给出了答案。
 
 不用任何模型，从保存的分数就能重算任意一行：
 
@@ -154,6 +154,44 @@ python tools/calibrate.py --selector data/measured/selectors/wording-2/d3-lite.j
     "deep": "GPT-6 Luna with high reasoning effort: about 13 times the cost and several times slower. Suitable for multi-step analysis, calculations, tricky or adversarial questions, and anything where a quick answer is likely to be wrong."
   }
 }
+```
+
+## d3.1-nano 和 d3-lite：288 道题
+
+**问题。** 较小的 d3-lite 差多少？换成不是我们写的题，结论还成立吗？
+
+**方法。** 在 48 道日常问题之外，加上 240 道公开题：[MGSM](https://huggingface.co/datasets/juletxara/mgsm) 里的 40 道计算题和 [Global-MMLU-Lite](https://huggingface.co/datasets/CohereLabs/Global-MMLU-Lite) 里的 80 道知识选择题，各有中英文。[`tools/public_questions.py`](../tools/public_questions.py) 负责下载，每次抽到的题都一样；题目原文不在本仓库里。难题的标准不变：Qwen3.5-4B 单独回答时答错，公开题里有 114 道。每个型号用两种问法判断。“读两遍”是把两个选项调换顺序再判一遍，取两次的平均。
+
+表里是区分度，斜线前后是问法 1 和问法 2：
+
+| 题目 | 题数 | d3.1-nano，读一遍 | d3.1-nano，读两遍 | d3-lite，读一遍 | d3-lite，读两遍 |
+|---|---:|---:|---:|---:|---:|
+| 日常问题 | 48 | 79% / 84% | 81% / 84% | 67% / 86% | 74% / 86% |
+| 公开计算题 | 80 | 79% / 80% | 77% / 81% | 53% / 60% | 55% / 59% |
+| 公开知识题 | 160 | 73% / 75% | 73% / 76% | 39% / 61% | 51% / 66% |
+| 全部 | 288 | 77% / 78% | 78% / 79% | 57% / 69% | 71% / 74% |
+| 全部，95% 范围 | 288 | 70–83% / 71–84% | 71–84% / 72–85% | 49–65% / 62–76% | 64–78% / 66–80% |
+
+这些数字说明：
+
+- **d3.1-nano 更好，也更稳。** 只读一遍时，它在 288 道题上比 d3-lite 高 20 和 9 个百分点，两个差距的 95% 范围都在 0 以上（11 到 29，1 到 16）。
+- **d3.1-nano 读一遍就够，d3-lite 应该读两遍。** 读两遍让 d3.1-nano 只多 1 个百分点，让 d3-lite 多 14 和 5 个百分点，因为 d3-lite 更受选项顺序影响。读两遍，用时也是两倍。
+- **默认分数线用在公开题上偏严。** 用 0.18 来判，240 道里有 193 道上云，114 道难题只漏 5 道，但 126 道简单题也有 84 道上了云。题目类型变了，就要重新定线。
+- **计算题的数字要小心看。** 这 80 道里 Qwen3.5-4B 只答对 10 道，简单题太少，区分度的 95% 范围有 30 个百分点宽。
+
+**选项用字母还是数字。** 上面的知识题，选项标的是 1、2、3、4。同样的题标成 A、B、C、D，结果就变了：
+
+| 选项怎么标 | d3.1-nano，问法 1 / 2 | d3-lite，问法 1 / 2 |
+|---|---:|---:|
+| 数字 1 到 4 | 73% / 75% | 39% / 61% |
+| 字母 A 到 D | 50% / 57% | 45% / 50% |
+
+选择器自己也从 A 和 B 里选一个作答，题目里的字母会把它带偏：正确选项是 B 的题，d3.1-nano 平均打 0.49 分，是 A 的题只打 0.29 分。这时分数跟着字母走，不是跟着难度走。所以带选项的问题，要先换成数字再判断。
+
+从保存的分数重算任意一格，比如 d3.1-nano 在公开题上的问法 1：
+
+```powershell
+python tools/calibrate.py --selector data/measured/public/one-reading/wording-1/d3.1-nano.jsonl --on-device data/measured/public/on_device.jsonl
 ```
 
 ## 每道题的结果
@@ -192,4 +230,4 @@ python tools/calibrate.py --selector data/measured/selectors/wording-2/d3-lite.j
 - 24 道题很少，多对或多错一道，结果就会变动 2 到 4 个百分点。
 - 题目都是简短、单独、有标准答案的问题。没有测多轮对话、文档和开放式写作。
 - 换一个本机模型，难题就会变。这条分数线只属于关闭思考的 Qwen3.5-4B。
-- 笔记本、显卡和 NPU 上都没有测过。
+- 笔记本上只测了选择器，没有测整条链路。AMD 显卡和 NPU 都没有测过。

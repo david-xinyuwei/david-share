@@ -19,6 +19,7 @@ import calibrate  # noqa: E402
 from grading import is_right  # noqa: E402
 from localfirst.config import Config, load_config  # noqa: E402
 from localfirst.router import LocalFirstRouter, PlaceFailed  # noqa: E402
+from localfirst.selector import CLOUD, D3Selector, asked  # noqa: E402
 
 QUESTIONS = {q["id"]: q for q in calibrate.load(ROOT / "data" / "questions.jsonl")}
 
@@ -179,6 +180,24 @@ class RunningExample(unittest.TestCase):
                 self.assertFalse(is_right(saved["on_device"][("HM06", lang)]["answer"], QUESTIONS["HM06"][f"answer_{lang}"]))
 
 
+class TwoReadings(unittest.TestCase):
+    def test_the_score_is_the_average_over_both_orders_of_the_places(self):
+        class Model:  # gives the cloud 0.2 when it stands second and 0.6 when it stands first
+            def system_one(self, state, questions):
+                first = {name: next(iter(q["criteria"])) == CLOUD for name, q in questions.items()}
+                return {"answers": {name: {"probabilities": {CLOUD: 0.6 if turned else 0.2}} for name, turned in first.items()}}
+
+        for both_orders, score in ((False, 0.2), (True, 0.4)):
+            with self.subTest(both_orders=both_orders):
+                selector = D3Selector.__new__(D3Selector)
+                selector._model, selector._questions = Model(), asked(both_orders)
+                self.assertAlmostEqual(selector.p_cloud("How many bits are in one byte?"), score)
+
+    def test_the_setup_script_gives_d3_lite_the_cutoff_of_its_two_readings(self):
+        cutoff = calibrate.rounded_down(calibrate.choose(scored(MEASURED / "selectors" / "two-readings" / "wording-1" / "d3-lite.jsonl"), 0.2))
+        self.assertIn(f"$settings.cutoff = {cutoff}\n", (ROOT / "infra" / "up.ps1").read_text(encoding="utf-8-sig").replace("\r\n", "\n"))
+
+
 class Pages(unittest.TestCase):
     """The tables on the pages show what the files in data/measured give, in both languages."""
 
@@ -244,6 +263,27 @@ class Pages(unittest.TestCase):
             expected.append([f"{statistics.median(seconds):.1f}", f"{max(seconds):.1f}", str(memory), f"{calibrate.separation(scored(file)):.0%}"])
         self.assertEqual(len(expected), 8 + 2 + 2)
         self.assert_rows(("docs/MODELS.md", "docs/MODELS_CN.md"), expected)
+
+    def test_the_table_of_288_questions(self):
+        ours, public = (calibrate.load(MEASURED / f"{folder}on_device.jsonl") for folder in ("", "public/"))
+        right = {(r["id"], r["lang"]): r["right"] for r in ours + public}
+        sets = [{(r["id"], r["lang"]) for r in ours}, *({(r["id"], r["lang"]) for r in public if r["kind"] == kind} for kind in ("calculation", "knowledge")), set(right)]
+        expected = [[str(len(keys))] for keys in sets]
+        for name in ("d3.1-nano", "d3-lite"):
+            for own, others in (("selectors", "public/one-reading"), ("selectors/two-readings", "public/two-readings")):
+                shares = [[], [], [], []]
+                for wording in (1, 2):
+                    scores = {(r["id"], r["lang"]): r["p_cloud"] for folder in (own, others) for r in calibrate.load(MEASURED / folder / f"wording-{wording}" / f"{name}.jsonl")}
+                    for share, keys in zip(shares, sets):
+                        share.append(calibrate.separation([{"p": scores[k], "right": right[k]} for k in keys]))
+                for row, (first, second) in zip(expected, shares):
+                    row.append(f"{first:.0%} / {second:.0%}")
+        self.assert_rows(("docs/RESULTS.md", "docs/RESULTS_CN.md"), expected)
+
+    def test_the_tables_of_the_hardware(self):
+        speed = json.loads((MEASURED / "speed.json").read_text(encoding="utf-8"))
+        runs = speed["server_cpu"] + speed["laptop"]["runs"]
+        self.assert_rows(("docs/MODELS.md", "docs/MODELS_CN.md"), [[r["selector"], f"{r['median_s']:.1f}", f"{r['longest_s']:.1f}"] for r in runs])
 
     def test_both_languages_have_the_same_headings_tables_and_pictures(self):
         def shape(page):

@@ -1,0 +1,155 @@
+{
+ "server_cpu": [
+  {
+   "selector": "d3.1-nano",
+   "cores": 16,
+   "questions": 48,
+   "median_s": 2.09,
+   "longest_s": 2.99,
+   "memory_GB": 9.7,
+   "peak_memory_GB": 9.8,
+   "largest_score_difference_to_the_published_run": 0.0,
+   "seconds_by_text_length_in_tokens": {
+    "250": 3.37,
+    "500": 5.06,
+    "1000": 8.13,
+    "2000": 19.37
+   },
+   "finished": "2026-12-30 11:13:16"
+  },
+  {
+   "selector": "d3-lite",
+   "cores": 16,
+   "questions": 48,
+   "median_s": 0.55,
+   "longest_s": 0.89,
+   "memory_GB": 4.3,
+   "peak_memory_GB": 4.3,
+   "largest_score_difference_to_the_published_run": 0.0,
+   "seconds_by_text_length_in_tokens": {
+    "250": 1.05,
+    "500": 1.67,
+    "1000": 2.46,
+    "2000": 4.43
+   },
+   "finished": "2026-12-30 10:26:34"
+  }
+ ],
+ "laptop": {
+  "computer": "Surface Laptop Studio, i7-11370H (4 cores), 32 GB of memory, RTX A2000 Laptop GPU (4 GB), plugged in",
+  "driver": "596.71",
+  "runs": [
+   {
+    "starts": "10:50:16",
+    "selector": "d3.1-nano-INT4",
+    "device": "gpu",
+    "torch": "2.16.0+cu132",
+    "gpu": "NVIDIA RTX A2000 Laptop GPU",
+    "gpu_memory_total_GB": 4.29,
+    "gpu_memory_free_before_GB": 3.46,
+    "load_s": 25.0,
+    "questions": 48,
+    "median_s": 0.433,
+    "longest_s": 0.512,
+    "largest_score_difference_to_the_published_cpu_run": 0.2009,
+    "decisions_that_change_at_0.18": 2,
+    "seconds_by_text_length_in_tokens": {
+     "250": 0.496,
+     "500": 0.564,
+     "1000": 0.83,
+     "2000": 1.251
+    },
+    "gpu_memory_allocated_peak_GB": 2.8,
+    "gpu_memory_reserved_peak_GB": 2.91,
+    "gpu_memory_free_after_GB": 0.51,
+    "fits_in_gpu_memory": true
+   },
+   {
+    "starts": "10:51:44",
+    "selector": "d3.1-nano",
+    "device": "gpu",
+    "torch": "2.16.0+cu132",
+    "gpu": "NVIDIA RTX A2000 Laptop GPU",
+    "gpu_memory_total_GB": 4.29,
+    "gpu_memory_free_before_GB": 3.46,
+    "load_s": 24.6,
+    "questions": 48,
+    "median_s": 2.197,
+    "longest_s": 4.424,
+    "largest_score_difference_to_the_published_cpu_run": 0.0114,
+    "decisions_that_change_at_0.18": 0,
+    "seconds_by_text_length_in_tokens": {
+     "250": 6.759,
+     "500": 12.714,
+     "1000": 21.859,
+     "2000": 35.44
+    },
+    "gpu_memory_allocated_peak_GB": 5.18,
+    "gpu_memory_reserved_peak_GB": 5.61,
+    "gpu_memory_free_after_GB": 0.0,
+    "fits_in_gpu_memory": false
+   },
+   {
+    "starts": "10:58:14",
+    "selector": "d3-lite",
+    "device": "gpu",
+    "torch": "2.16.0+cu132",
+    "gpu": "NVIDIA RTX A2000 Laptop GPU",
+    "gpu_memory_total_GB": 4.29,
+    "gpu_memory_free_before_GB": 3.46,
+    "load_s": 17.7,
+    "questions": 48,
+    "median_s": 0.218,
+    "longest_s": 0.262,
+    "largest_score_difference_to_the_published_cpu_run": 0.0176,
+    "decisions_that_change_at_0.18": 1,
+    "seconds_by_text_length_in_tokens": {
+     "250": 0.28,
+     "500": 0.334,
+     "1000": 0.524,
+     "2000": 0.793
+    },
+    "gpu_memory_allocated_peak_GB": 1.97,
+    "gpu_memory_reserved_peak_GB": 2.04,
+    "gpu_memory_free_after_GB": 1.39,
+    "fits_in_gpu_memory": true
+   },
+   {
+    "starts": "10:59:08",
+    "selector": "d3-lite",
+    "device": "cpu",
+    "torch": "2.16.0+cu132",
+    "load_s": 12.0,
+    "questions": 48,
+    "median_s": 1.945,
+    "longest_s": 13.878,
+    "largest_score_difference_to_the_published_cpu_run": 0.0,
+    "decisions_that_change_at_0.18": 0,
+    "seconds_by_text_length_in_tokens": {
+     "250": 7.236,
+     "500": 15.034,
+     "1000": 13.837,
+     "2000": 25.89
+    }
+   },
+   {
+    "starts": "11:04:45",
+    "selector": "d3.1-nano",
+    "device": "cpu",
+    "torch": "2.16.0+cu132",
+    "load_s": 20.1,
+    "questions": 48,
+    "median_s": 5.871,
+    "longest_s": 20.223,
+    "largest_score_difference_to_the_published_cpu_run": 0.0,
+    "decisions_that_change_at_0.18": 0,
+    "seconds_by_text_length_in_tokens": {
+     "250": 13.704,
+     "500": 19.82,
+     "1000": 24.284,
+     "2000": 38.363
+    }
+   }
+  ]
+ }
+}

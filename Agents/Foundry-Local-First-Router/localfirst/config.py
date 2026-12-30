@@ -18,6 +18,7 @@ class Config:
     context_tokens: int = 8192  # question and answer together; 8,192 more take about 0.5 GB more memory
     cutoff: float = 0.18  # chosen by tools/calibrate.py for qwen3.5-4b, data/questions.jsonl and the wording in selector.py
     cloud_effort: str = "medium"
+    selector_both_orders: bool = False  # true for d3-lite: see docs/MODELS.md; the cut-off has to be chosen again
 
 
 def load_config(path: Path | None = None) -> Config:

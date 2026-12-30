@@ -2,7 +2,7 @@
 
 [中文](MODELS_CN.md) · back to the [README](../README.md) · [Results](RESULTS.md) · [Testing](TESTING.md)
 
-This page answers four questions that come up when you choose the models: where the three models run and how much memory and CPU they need; where the score of d3.1-nano comes from; which other sizes there are and whether a larger one is better; and whether llama.cpp or vLLM can run them instead of PyTorch.
+This page answers five questions that come up when you choose the models: where the three models run and how much memory and CPU they need; how long the selector takes on a laptop or a GPU and which one to pick; where the score of d3.1-nano comes from; which other sizes there are and whether a larger one is better; and whether llama.cpp or vLLM can run them instead of PyTorch.
 
 ## Where the three models run
 
@@ -24,6 +24,47 @@ These figures are from a server CPU without a GPU. A question that stays on the 
 | 8 | 2.2 | 2.8 | 1.7 | 4.1 | 14.5 |
 
 With half the cores a question takes 0.5 seconds longer, and the memory stays the same. This was a run of its own, so the row for 16 cores differs a little from the figures above.
+
+## Seconds on different hardware
+
+How long the selector takes for a question, on 48 short questions. The two rows of the server CPU are from another run, on 30 December, and differ a little from the 1.9 seconds of the section above:
+
+| Hardware | Selector | Median, seconds | Longest, seconds | Takes, GB |
+|---|---|---:|---:|---:|
+| server CPU, EPYC 7763, 16 cores | d3.1-nano | 2.1 | 3.0 | 9.7, memory |
+| server CPU, EPYC 7763, 16 cores | d3-lite | 0.6 | 0.9 | 4.3, memory |
+| laptop CPU, i7-11370H, 4 cores | d3.1-nano | 5.9 | 20.2 | 9.7, memory |
+| laptop CPU, i7-11370H, 4 cores | d3-lite | 1.9 | 13.9 | 4.3, memory |
+| laptop GPU, RTX A2000, 4 GB | d3.1-nano-INT4 | 0.4 | 0.5 | 2.8, GPU memory |
+| laptop GPU, RTX A2000, 4 GB | d3.1-nano | 2.2 | 4.4 | 5.2, GPU memory, does not fit |
+| laptop GPU, RTX A2000, 4 GB | d3-lite | 0.2 | 0.3 | 2.0, GPU memory |
+
+A longer text takes longer. Seconds for the same meeting notes, cut to four lengths:
+
+| Selector and hardware | 250 tokens | 500 tokens | 1,000 tokens | 2,000 tokens |
+|---|---:|---:|---:|---:|
+| d3.1-nano on the server CPU | 3.4 | 5.1 | 8.1 | 19.4 |
+| d3-lite on the server CPU | 1.1 | 1.7 | 2.5 | 4.4 |
+| d3.1-nano on the laptop CPU | 13.7 | 19.8 | 24.3 | 38.4 |
+| d3.1-nano-INT4 on the A2000 | 0.5 | 0.6 | 0.8 | 1.3 |
+| d3-lite on the A2000 | 0.3 | 0.3 | 0.5 | 0.8 |
+
+What to look at:
+
+- **Use an NVIDIA GPU when there is one, but only with a model that fits.** The original d3.1-nano needs 5.2 GB of GPU memory. On a GPU with 4 GB Windows borrows the rest from the PC's memory: a question takes 2.2 seconds, five times as long as with the INT4 version, and a text of 2,000 tokens 35 seconds. The INT4 version stores its weights in 4 bits and needs 2.8 GB.
+- **The INT4 version judges much like the original.** With the same cut-off of 0.18, 2 of the 48 questions change place, both from the PC to the cloud. The separation is 82%, against 79% for the original.
+- **The laptop's CPU was measured on an ordinary working day.** OneDrive, VS Code and other programs were open, and the CPU was more than 90% busy most of the time. With d3.1-nano the free memory fell from 10.0 to 1.3 GB, and Windows moved part of the memory to the disk. So both rows are slow, and their longest question most of all.
+
+Which one for your PC:
+
+| Your PC | Selector | Takes | A short question |
+|---|---|---|---|
+| NVIDIA GPU with 8 GB or more | d3.1-nano | about 5 GB of GPU memory | not measured |
+| NVIDIA GPU with 4 to 6 GB | d3.1-nano-INT4 | 2.8 GB of GPU memory | about 0.4 seconds |
+| No NVIDIA GPU, 24 GB of memory or more | d3.1-nano on the CPU | 9.7 GB of memory | about 2 seconds on 16 server cores, 6 on a 4-core laptop |
+| No NVIDIA GPU, less memory | d3-lite with two readings | 4.3 GB of memory | about 1 second on 16 server cores, 4 on a 4-core laptop |
+
+`infra/up.ps1` chooses among the first three by itself; the fourth takes `./infra/up.ps1 -Selector d3-lite`. The first was not tried on a GPU with 8 GB: its figure is what the model asked for on the A2000. The seconds in the fourth row are twice those of one reading.
 
 ## How d3.1-nano scores a question
 
@@ -83,7 +124,8 @@ What to look at:
 
 - **Larger is not always better.** d3-mini and d3-flash have 2 and 4 times the parameters of d3.1-nano and lower published scores. d3 has 12 times the parameters and scores 2.5 points higher.
 - **The larger ones are too big and too slow for most PCs.** The weights alone take 18.2 GB in FP32 for d3-mini and 33.6 GB for d3-flash. On a CPU the time follows the number of parameters: 0.6 seconds for d3-lite and 1.8 for d3.1-nano, which suggests about 4 for d3-mini and 7 for d3-flash. Those two were not measured.
-- **When memory is short, go smaller.** d3-lite takes 4.3 GB, and 1.1 GB in llama.cpp, but it depends on the wording; see [Which selector](../README.md#which-selector) in the README.
+- **When memory is short, go smaller.** d3-lite takes 4.3 GB, and 1.1 GB in llama.cpp. It depends on the wording and on the order of the options, so let it read twice; see the [comparison on the results page](RESULTS.md#d31-nano-and-d3-lite-on-288-questions).
+- **The same model also comes compressed.** d3.1-nano has an [INT4](https://huggingface.co/vllm-sr/d3.1-nano-INT4) version (2.5 GB) and an [FP8](https://huggingface.co/vllm-sr/d3.1-nano-FP8) version (3.4 GB), both for GPUs only. FP8 needs a GPU with FP8 units, which the A2000 lacks, so it was not measured.
 
 ## Running them on a CPU
 
@@ -106,4 +148,4 @@ Two sizes that llama.cpp already supports, in the 8-bit format Q8_0 with 8 threa
 
 In llama.cpp, d3-lite needs 1.1 GB of memory instead of 4.3, with nearly the same separation. The score of every question is in [`data/measured/llama_cpp/`](../data/measured/llama_cpp).
 
-**GPU.** When `infra/up.ps1` finds an NVIDIA GPU, it installs the CUDA build of PyTorch. All figures on this page are from a CPU. The authors report 38.9 milliseconds for a request with three questions on an AMD Instinct MI300X, a data-center GPU ([model page of the INT4 version](https://huggingface.co/vllm-sr/d3.1-nano-INT4)).
+**Data-center GPU.** The authors report 38.9 milliseconds for a request with three questions on an AMD Instinct MI300X ([model page of the INT4 version](https://huggingface.co/vllm-sr/d3.1-nano-INT4)). That was not measured here.

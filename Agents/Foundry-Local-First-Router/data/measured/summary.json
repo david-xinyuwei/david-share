@@ -411,6 +411,238 @@
   "saving_percent": 28,
   "questions_kept_back_percent": 38
  },
+ "on_288_questions": {
+  "questions": {
+   "everyday": 48,
+   "calculation": 80,
+   "knowledge": 160
+  },
+  "public_questions": 240,
+  "public_hard": 114,
+  "public_separation_percent": 77,
+  "ranges_hold_percent_of_the_resamples": 95,
+  "at_the_default_cutoff_on_the_public_ones": {
+   "sent_to_cloud": 193,
+   "hard_kept_on_device": 5,
+   "easy_sent_to_cloud": 84
+  },
+  "separation": [
+   {
+    "selector": "d3.1-nano",
+    "wording": 1,
+    "readings": 1,
+    "everyday": 0.786,
+    "calculation": 0.787,
+    "knowledge": 0.728,
+    "public": 0.773,
+    "all": 0.771,
+    "all_95_percent_range": [
+     70,
+     83
+    ],
+    "public_95_percent_range": [
+     70,
+     84
+    ]
+   },
+   {
+    "selector": "d3.1-nano",
+    "wording": 1,
+    "readings": 2,
+    "everyday": 0.806,
+    "calculation": 0.773,
+    "knowledge": 0.726,
+    "public": 0.782,
+    "all": 0.779,
+    "all_95_percent_range": [
+     71,
+     84
+    ],
+    "public_95_percent_range": [
+     71,
+     85
+    ]
+   },
+   {
+    "selector": "d3.1-nano",
+    "wording": 2,
+    "readings": 1,
+    "everyday": 0.839,
+    "calculation": 0.803,
+    "knowledge": 0.749,
+    "public": 0.764,
+    "all": 0.777,
+    "all_95_percent_range": [
+     71,
+     84
+    ],
+    "public_95_percent_range": [
+     69,
+     83
+    ]
+   },
+   {
+    "selector": "d3.1-nano",
+    "wording": 2,
+    "readings": 2,
+    "everyday": 0.844,
+    "calculation": 0.809,
+    "knowledge": 0.755,
+    "public": 0.777,
+    "all": 0.787,
+    "all_95_percent_range": [
+     72,
+     85
+    ],
+    "public_95_percent_range": [
+     71,
+     85
+    ]
+   },
+   {
+    "selector": "d3-lite",
+    "wording": 1,
+    "readings": 1,
+    "everyday": 0.674,
+    "calculation": 0.527,
+    "knowledge": 0.387,
+    "public": 0.546,
+    "all": 0.566,
+    "all_95_percent_range": [
+     49,
+     65
+    ],
+    "public_95_percent_range": [
+     46,
+     63
+    ]
+   },
+   {
+    "selector": "d3-lite",
+    "wording": 1,
+    "readings": 2,
+    "everyday": 0.738,
+    "calculation": 0.554,
+    "knowledge": 0.508,
+    "public": 0.709,
+    "all": 0.706,
+    "all_95_percent_range": [
+     64,
+     78
+    ],
+    "public_95_percent_range": [
+     63,
+     78
+    ]
+   },
+   {
+    "selector": "d3-lite",
+    "wording": 2,
+    "readings": 1,
+    "everyday": 0.865,
+    "calculation": 0.599,
+    "knowledge": 0.607,
+    "public": 0.681,
+    "all": 0.689,
+    "all_95_percent_range": [
+     62,
+     76
+    ],
+    "public_95_percent_range": [
+     60,
+     76
+    ]
+   },
+   {
+    "selector": "d3-lite",
+    "wording": 2,
+    "readings": 2,
+    "everyday": 0.861,
+    "calculation": 0.587,
+    "knowledge": 0.664,
+    "public": 0.735,
+    "all": 0.735,
+    "all_95_percent_range": [
+     66,
+     80
+    ],
+    "public_95_percent_range": [
+     66,
+     81
+    ]
+   }
+  ],
+  "d3.1-nano_minus_d3-lite_with_one_reading_points": {
+   "wording_1": {
+    "value": 20.4,
+    "range": [
+     11,
+     29
+    ]
+   },
+   "wording_2": {
+    "value": 8.8,
+    "range": [
+     1,
+     16
+    ]
+   }
+  },
+  "calculation_95_percent_range": [
+   63,
+   93
+  ],
+  "options_with_letters_or_numbers": [
+   {
+    "selector": "d3.1-nano",
+    "wording": 1,
+    "numbers": 0.728,
+    "letters": 0.505,
+    "mean_score_by_right_option_with_letters": {
+     "A": 0.29,
+     "B": 0.49,
+     "C": 0.37,
+     "D": 0.38
+    }
+   },
+   {
+    "selector": "d3.1-nano",
+    "wording": 2,
+    "numbers": 0.749,
+    "letters": 0.574,
+    "mean_score_by_right_option_with_letters": {
+     "A": 0.18,
+     "B": 0.36,
+     "C": 0.22,
+     "D": 0.23
+    }
+   },
+   {
+    "selector": "d3-lite",
+    "wording": 1,
+    "numbers": 0.387,
+    "letters": 0.451,
+    "mean_score_by_right_option_with_letters": {
+     "A": 0.51,
+     "B": 0.9,
+     "C": 0.81,
+     "D": 0.75
+    }
+   },
+   {
+    "selector": "d3-lite",
+    "wording": 2,
+    "numbers": 0.607,
+    "letters": 0.502,
+    "mean_score_by_right_option_with_letters": {
+     "A": 0.38,
+     "B": 0.73,
+     "C": 0.58,
+     "D": 0.53
+    }
+   }
+  ]
+ },
  "llama_cpp_q8_0": {
   "d3-lite": {
    "median_s": 0.7,

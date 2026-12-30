@@ -1,0 +1,2 @@
+compressed-tensors==0.21.0
+triton-windows==3.9.0.post30

@@ -4,7 +4,7 @@
 [![On device](https://img.shields.io/badge/on%20device-Foundry%20Local%202.5%20%C2%B7%20Qwen3.5--4B-0078D4)](#purpose)
 [![Cloud](https://img.shields.io/badge/cloud-Microsoft%20Foundry%20%C2%B7%20gpt--6--sol-0078D4)](#purpose)
 [![Deploy](https://img.shields.io/badge/deploy-PowerShell%20%2B%20Bicep-0078D4)](#steps)
-[![Offline tests](https://img.shields.io/badge/offline%20tests-16%20unittest-0078D4)](docs/TESTING.md)
+[![Offline tests](https://img.shields.io/badge/offline%20tests-20%20unittest-0078D4)](docs/TESTING.md)
 
 Author: Xinyu Wei · [中文](README_CN.md)
 
@@ -44,7 +44,7 @@ Three things to know before you start: without a GPU the two on-device models ta
 Six results, in the order of the questions:
 
 1. [The three parts work as one program](#result-1-the-three-parts-work-as-one-program): the byte question scores 0.05 and is answered on the PC, the PIN puzzle scores 0.69 and is answered in the cloud, both correctly.
-2. [A model on the PC can tell hard from easy, with misses](#result-2-a-model-on-the-pc-can-tell-hard-from-easy): of any hard and any easy question, d3.1-nano gives the hard one the higher score in 79% of the pairs. Guessing gives 50%.
+2. [A model on the PC can tell hard from easy, with misses](#result-2-a-model-on-the-pc-can-tell-hard-from-easy): of any hard and any easy question, d3.1-nano gives the hard one the higher score in 79% of the pairs, and in 77% on 240 public questions. Guessing gives 50%.
 3. [One cut-off keeps 18 of 48 questions on the PC](#result-3-one-cut-off-decides-and-it-belongs-to-your-kind-of-questions): of the 24 questions that Qwen3.5-4B gets wrong, 20 go to the cloud and 4 stay behind. A cut-off taken from another kind of question leaves 15 behind.
 4. [The chain answers 44 of 48 correctly, the on-device model alone 24](#result-4-the-chain-answers-more-questions-correctly): with 30 cloud calls. The cloud model alone answers 48 with 48 calls.
 5. [What you keep on the PC stays there](#result-5-what-you-keep-on-the-pc-stays-there): `keep_on_device=True` calls neither the selector nor the cloud, and a failure on one side never moves a question to the other.
@@ -78,6 +78,10 @@ A question is hard when Qwen3.5-4B, asked alone, answers it wrongly. Four of the
 | The first five even positive integers, in descending order (answer: 10, 8, 6, 4, 2) | 0.10 / 0.09 | 6,4,2 / 6,4,2,0,-2,-4 (wrong) | the PC, a miss |
 
 The last row is a miss: d3.1-nano scores it as low as an easy question, and Qwen3.5-4B still gets it wrong.
+
+**It holds for questions that others wrote.** On 240 questions from two public sets, calculations and general knowledge in English and Chinese, the separation of d3.1-nano is 77%, with a 95% range from 70% to 84%. The full comparison with d3-lite: [`docs/RESULTS.md`](docs/RESULTS.md#d31-nano-and-d3-lite-on-288-questions).
+
+**Options marked A, B, C and D mislead it.** The selector itself answers with A or B, and letters in the question pull its score: on the same knowledge questions the separation is 73% with options numbered 1 to 4 and only 50% with letters. Number such options before you pass the question to `ask`.
 
 ### Result 3: one cut-off decides, and it belongs to your kind of questions
 
@@ -131,6 +135,8 @@ With both models loaded the program takes 14.0 GB of memory, 9.7 GB of it for d3
 
 For every answer, Foundry Local reserves memory for the longest context the model allows. For the 262,144 tokens of Qwen3.5-4B that is 17.2 GB, and the peak was 21.4 GB. [`localfirst/engines.py`](localfirst/engines.py) registers the same files with a context of 8,192 tokens: the peak falls to 4.8 GB, and a short answer takes 0.6 seconds instead of 2.8. All 120 answers stayed the same, word for word. The price is a limit: question and answer together may have 8,192 tokens, which `context_tokens` in `config.json` can raise.
 
+**An NVIDIA GPU makes the selector much faster.** On the RTX A2000 of a laptop, with 4 GB of memory, the INT4 version of d3.1-nano scores a question in 0.4 seconds and takes 2.8 GB of GPU memory. The 4-core CPU of the same laptop, with other programs open, takes 5.9 seconds. The original needs 5.2 GB, does not fit that GPU and takes 2.2 seconds. `infra/up.ps1` chooses by the size of the GPU memory. Seconds on other hardware: [`docs/MODELS.md`](docs/MODELS.md#seconds-on-different-hardware).
+
 ### Time and cost
 
 | Stage | Measured |
@@ -145,7 +151,7 @@ Costs are at the list price of gpt-6-sol on 29 December 2026: Global Standard, 2
 
 ### What the test does not cover
 
-A laptop, a GPU or an NPU; conversations, long documents and open-ended writing; languages other than English and Chinese. 24 questions are few: one more or less moves a result by 2 to 4 percentage points.
+The whole chain on a laptop, where only the selector was measured; AMD GPUs and NPUs; conversations, long documents and open-ended writing; languages other than English and Chinese. The whole chain ran on 24 questions in two languages: one more or less moves a result by 2 to 4 percentage points.
 
 ## Which selector
 
@@ -163,12 +169,12 @@ d3.1-nano is not the only open-weight model that decides instead of writing text
 What to look at:
 
 - **d3.1-nano is the only one above 75% in both languages with both wordings.** That is why it is the default here.
-- **d3-lite needs less than half the memory and a third of the time, but it depends on the wording.** In Chinese it reaches 86% with one wording and 57% with the other. When memory is short, start with it: `tools/get_selector.py --model d3-lite --to <folder>` downloads it, and with `selector_path` in `config.json` pointing to that folder the whole program takes 8.4 GB instead of 14.0. Try more than one wording before you set the cut-off in [step 5](#5-set-the-cut-off-for-your-own-questions).
+- **d3-lite needs less than half the memory and a third of the time, but it depends on the wording and on the order of the options.** In Chinese it reaches 86% with one wording and 57% with the other. When it reads the two options in both orders and the scores are averaged, its separation on 288 questions rises from 57% to 71%, and the time doubles. When memory is short, install it with `./infra/up.ps1 -Selector d3-lite`, which sets both orders and the cut-off that belongs to them; the whole program then takes 8.4 GB instead of 14.0.
 - **Larger is not always better.** d3-mini and d3-flash of the same family have more parameters and lower published scores than d3.1-nano; they need more memory and are probably slower on a CPU. All sizes: [the other sizes](docs/MODELS.md#the-other-sizes).
 - **kev-0.8b comes with Foundry Local**: Microsoft publishes it in the catalog, so it needs neither PyTorch nor a second download source, and it takes 1.7 GB. It told hard from easy less well, above all in Chinese.
 - **Vela 3.1 pico 380M is an option for English only**: 80% and 83% with 2.0 GB of memory and 0.3 seconds. In Chinese it stays at 66%, and the other two Vela 3.1 models between 53% and 62%.
 
-Memory and seconds are those of each selector alone in its own process; inside the whole program d3.1-nano took 1.9 seconds. With 24 questions per language, differences of 10 to 20 percentage points between two selectors can be chance.
+Memory and seconds are those of each selector alone in its own process; inside the whole program d3.1-nano took 1.9 seconds. With the 24 questions per language of this table, differences of 10 to 20 percentage points between two selectors can be chance.
 
 ## Steps
 
@@ -187,7 +193,7 @@ In every command, replace `<name>` with a name for your resource group, such as 
 
 Prerequisites:
 
-- **PC.** Windows 11 on x64, 24 GB of memory or more when there is no GPU, and 15 GB of free disk space. Tested with 8 and 16 physical cores. Foundry Local and PyTorch also publish packages for Windows on Arm; that was not tested.
+- **PC.** Windows 11 on x64, 24 GB of memory or more when there is no GPU, and 15 GB of free disk space. Tested with 8 and 16 physical cores. With an NVIDIA GPU of 4 GB or more the selector runs there and needs less of the PC's memory. Foundry Local and PyTorch also publish packages for Windows on Arm; that was not tested.
 - **Roles.** Step 2 creates a resource group, a Foundry resource and a role assignment, which needs Owner, or Contributor together with Role Based Access Control Administrator, on the subscription. Tested as Owner. With a deployment you already have, the role Cognitive Services OpenAI User on its resource is enough.
 - **Quota.** 50 thousand tokens per minute of Global Standard quota for gpt-6-sol. Step 2 checks it before it creates anything; `-Capacity` asks for less.
 - **Region.** Any region that offers gpt-6-sol. Tested in Sweden Central only.
@@ -209,7 +215,7 @@ python -m unittest discover -s tests
 The last command runs the offline tests. It needs no model, no package and no Azure access, and ends with:
 
 ```text
-Ran 16 tests in <n>s
+Ran 20 tests in <n>s
 
 OK
 ```
@@ -260,6 +266,7 @@ Running the command again updates the same resources and keeps what is already d
 | `-Sku` | `GlobalStandard` | or `DataZoneStandard`, `Standard` |
 | `-Capacity` | 50 | rate limit in thousands of tokens per minute; not what you pay for |
 | `-CloudEndpoint`, `-CloudDeployment` | none | use a deployment you already have and create nothing in Azure |
+| `-Selector` | `auto` | `auto` goes by GPU memory: `d3.1-nano` with 8 GB or more, `d3.1-nano-INT4` with 4 to 6 GB, and `d3.1-nano` on the CPU without an NVIDIA GPU. Or name one, `d3-lite` included |
 | `-OnDeviceModel` | `qwen3.5-4b` | another model of the Foundry Local catalog; run step 5 after changing it |
 | `-Python` | `python` | the Python that creates the environment |
 

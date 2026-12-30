@@ -43,7 +43,7 @@ def main() -> None:
     if args.what == "selector":
         from localfirst.selector import D3Selector
 
-        selector = D3Selector(config.selector_path, args.threads)
+        selector = D3Selector(config.selector_path, args.threads, config.selector_both_orders)
         name, run = Path(config.selector_path).name, lambda q, lang: {"p_cloud": selector.p_cloud(q[lang])}
     elif args.what == "router":
         from localfirst import PlaceFailed, open_router

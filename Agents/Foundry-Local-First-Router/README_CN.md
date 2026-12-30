@@ -4,7 +4,7 @@
 [![本机](https://img.shields.io/badge/%E6%9C%AC%E6%9C%BA-Foundry%20Local%202.5%20%C2%B7%20Qwen3.5--4B-0078D4)](#目的)
 [![云端](https://img.shields.io/badge/%E4%BA%91%E7%AB%AF-Microsoft%20Foundry%20%C2%B7%20gpt--6--sol-0078D4)](#目的)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-PowerShell%20%2B%20Bicep-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-16%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-20%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
@@ -44,7 +44,7 @@ Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us
 六个结果，顺序和上面的问题一致：
 
 1. [三个部分能当成一个程序来用](#结果-1三个部分能当成一个程序来用)：字节题得 0.06 分，在 PC 上回答；PIN 推理题得 0.66 分，在云端回答；两道都答对了。
-2. [PC 上的模型能分出难题和简单题，但会漏](#结果-2pc-上的模型能分出难题和简单题)：任取一道难题和一道简单题，d3.1-nano 有 79% 的机会给难题打更高的分。瞎猜是 50%。
+2. [PC 上的模型能分出难题和简单题，但会漏](#结果-2pc-上的模型能分出难题和简单题)：任取一道难题和一道简单题，d3.1-nano 有 79% 的机会给难题打更高的分；换成 240 道公开题是 77%。瞎猜是 50%。
 3. [一条分数线把 48 道题里的 18 道留在 PC 上](#结果-3一条分数线定去向而且只适用于同类问题)：Qwen3.5-4B 会答错的 24 道题里，20 道上了云，4 道漏在本机。如果分数线是用另一类题定的，会漏 15 道。
 4. [整条链路答对 48 道里的 44 道，只用本机模型答对 24 道](#结果-4整条链路答对的题更多)：云端被调用 30 次。全部交给云端模型能答对 48 道，要调用 48 次。
 5. [要求留在 PC 上的就不会出去](#结果-5要求留在-pc-上的就不会出去)：加上 `keep_on_device=True`，选择器和云端都不会被调用；一边出错时，问题也不会转到另一边。
@@ -78,6 +78,10 @@ Microsoft Learn，[Foundry Local 架构概述](https://learn.microsoft.com/en-us
 | 按从大到小列出前五个正偶数（答案 10、8、6、4、2） | 0.10 / 0.09 | 6,4,2 / 6,4,2,0,-2,-4（错） | PC，漏了 |
 
 最后一行就是漏掉的一道：d3.1-nano 给的分数和简单题一样低，Qwen3.5-4B 却答错了。
+
+**换成别人写的题也成立。** 在两套公开题里的 240 道上（计算题和知识题，各有中英文），d3.1-nano 的区分度是 77%，95% 的范围是 70% 到 84%。和 d3-lite 的完整对比见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#d31-nano-和-d3-lite288-道题)。
+
+**问题里带 A、B、C、D 选项时会判不准。** 选择器自己也用 A 和 B 作答，会被题目里的字母带偏：同样的知识题，选项标 1、2、3、4 时区分度是 73%，标 A、B、C、D 时只有 50%。这类问题请先把选项换成数字，再交给 `ask`。
 
 ### 结果 3：一条分数线定去向，而且只适用于同类问题
 
@@ -131,6 +135,8 @@ d3.1-nano 判断的是难度，不是敏感程度。哪些内容不能出电脑�
 
 Foundry Local 每次回答，都会按模型允许的最长上下文预留内存。Qwen3.5-4B 的上下文是 262,144 个 token，要预留 17.2 GB，峰值达到 21.4 GB。[`localfirst/engines.py`](localfirst/engines.py) 用同一份文件登记了一个 8,192 个 token 的版本：峰值降到 4.8 GB，短答案从 2.8 秒缩短到 0.6 秒，120 个答案一字不差。代价是长度限制：问题和答案加起来不能超过 8,192 个 token，可以在 `config.json` 里用 `context_tokens` 调大。
 
+**有 NVIDIA 显卡时快得多。** 在一台笔记本的 RTX A2000（4 GB 显存）上，d3.1-nano 的 INT4 版判断一题用 0.4 秒，占 2.8 GB 显存；同一台笔记本的 4 核 CPU 要 5.9 秒，当时还开着其他程序。原版要 5.2 GB，这块显卡放不下，要 2.2 秒。`infra/up.ps1` 会按显存大小自动选。各种硬件上的用时见 [`docs/MODELS_CN.md`](docs/MODELS_CN.md#在不同硬件上要多久)。
+
 ### 耗时与费用
 
 | 阶段 | 实测 |
@@ -145,7 +151,7 @@ Foundry Local 每次回答，都会按模型允许的最长上下文预留内存
 
 ### 这次没有测的
 
-笔记本、显卡和 NPU；多轮对话、长文档和开放式写作；英文和中文以外的语言。24 道题很少，多对或多错一道，结果就会变动 2 到 4 个百分点。
+整条链路在笔记本上的表现（只在笔记本上测了选择器）；AMD 显卡和 NPU；多轮对话、长文档和开放式写作；英文和中文以外的语言。整条链路只跑了 24 道题的中英文，多对或多错一道，结果就会变动 2 到 4 个百分点。
 
 ## 选择器怎么选
 
@@ -163,12 +169,12 @@ Foundry Local 每次回答，都会按模型允许的最长上下文预留内存
 看这几处：
 
 - **只有 d3.1-nano 在两种语言、两种问法下都超过 75%。** 所以这里默认用它。
-- **d3-lite 内存不到一半，用时只要三分之一，但很看问法。** 中文题换一种问法，就从 86% 掉到 57%。内存紧张时可以先试它：用 `tools/get_selector.py --model d3-lite --to <文件夹>` 下载，把 `config.json` 里的 `selector_path` 指向这个文件夹，整个程序就从 14.0 GB 降到 8.4 GB。多试几种问法，再按[第 5 步](#5-给您自己的问题定分数线)定分数线。
+- **d3-lite 内存不到一半，用时只要三分之一，但很看问法和选项的顺序。** 中文题换一种问法，就从 86% 掉到 57%。让它把两个选项正反各读一遍再取平均，在 288 道题上区分度从 57% 升到 71%，用时也翻倍。内存紧张时用 `./infra/up.ps1 -Selector d3-lite` 安装，它会设好读两遍和对应的分数线，整个程序从 14.0 GB 降到 8.4 GB。
 - **更大的型号不一定更好。** 同系列的 d3-mini 和 d3-flash 参数更多，作者公布的得分却低于 d3.1-nano；它们更占内存，在 CPU 上估计也更慢。全部型号见[同一系列还有哪些型号](docs/MODELS_CN.md#同一系列还有哪些型号)。
 - **kev-0.8b 随 Foundry Local 提供**：由 Microsoft 发布在目录里，不需要 PyTorch，也不用从别处下载，只占 1.7 GB 内存。它分难易的能力弱一些，中文尤其明显。
 - **只处理英文时，可以考虑 Vela 3.1 pico 380M**：区分度 80% 和 83%，只占 2.0 GB 内存，每题 0.3 秒。中文只有 66%，另外两个 Vela 3.1 的中文在 53% 到 62% 之间。
 
-内存和用时是每个选择器单独在一个进程里测的；在整个程序里，d3.1-nano 判断一题用 1.9 秒。每种语言只有 24 道题，两个选择器相差 10 到 20 个百分点，可能只是偶然。
+内存和用时是每个选择器单独在一个进程里测的；在整个程序里，d3.1-nano 判断一题用 1.9 秒。这张表每种语言只有 24 道题，两个选择器相差 10 到 20 个百分点，可能只是偶然。
 
 ## 操作步骤
 
@@ -187,7 +193,7 @@ Foundry Local 每次回答，都会按模型允许的最长上下文预留内存
 
 准备工作：
 
-- **PC。** x64 的 Windows 11，没有显卡时需要 24 GB 以上内存，15 GB 可用磁盘空间。用 8 个和 16 个物理核测过。Foundry Local 和 PyTorch 也提供 Arm 版 Windows 的安装包，这里没有测。
+- **PC。** x64 的 Windows 11，没有显卡时需要 24 GB 以上内存，15 GB 可用磁盘空间。用 8 个和 16 个物理核测过。有 4 GB 以上显存的 NVIDIA 显卡时，选择器会用显卡，不占这么多内存。Foundry Local 和 PyTorch 也提供 Arm 版 Windows 的安装包，这里没有测。
 - **角色。** 第 2 步会创建资源组、Foundry 资源和一个角色分配，需要订阅上的 Owner，或者 Contributor 加 Role Based Access Control Administrator。测试时用的是 Owner。如果用已有的部署，只需要它所在资源的 Cognitive Services OpenAI User 角色。
 - **配额。** gpt-6-sol 的 Global Standard 配额，每分钟 5 万个 token。第 2 步在创建任何东西之前会先检查；`-Capacity` 可以调小。
 - **区域。** 任何提供 gpt-6-sol 的区域。只在瑞典中部测过。
@@ -209,7 +215,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要模型、软件包和 Azure 权限，结尾是：
 
 ```text
-Ran 16 tests in <n>s
+Ran 20 tests in <n>s
 
 OK
 ```
@@ -260,6 +266,7 @@ READY. Next: ./infra/verify.ps1
 | `-Sku` | `GlobalStandard` | 也可以是 `DataZoneStandard`、`Standard` |
 | `-Capacity` | 50 | 速率上限，单位是每分钟千个 token；不按它收费 |
 | `-CloudEndpoint`、`-CloudDeployment` | 无 | 用您已有的部署，不在 Azure 里新建任何东西 |
+| `-Selector` | `auto` | `auto` 按显存选：8 GB 以上用 `d3.1-nano`，4 到 6 GB 用 `d3.1-nano-INT4`，没有 NVIDIA 显卡时在 CPU 上用 `d3.1-nano`。也可以指定，包括 `d3-lite` |
 | `-OnDeviceModel` | `qwen3.5-4b` | Foundry Local 目录里的另一个模型；换了之后要做第 5 步 |
 | `-Python` | `python` | 用哪个 Python 创建环境 |
 

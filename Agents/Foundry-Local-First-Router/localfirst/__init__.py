@@ -14,7 +14,7 @@ def open_router(config: Config | None = None) -> LocalFirstRouter:
 
     config = config or load_config()
     return LocalFirstRouter(
-        selector=D3Selector(config.selector_path),
+        selector=D3Selector(config.selector_path, both_orders=config.selector_both_orders),
         on_device=OnDeviceModel(config.on_device_model, config.context_tokens),
         cloud=CloudModel(config.cloud_endpoint, config.cloud_deployment, config.cloud_effort),
         cutoff=config.cutoff,

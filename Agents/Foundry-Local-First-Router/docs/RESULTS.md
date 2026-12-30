@@ -135,7 +135,7 @@ What the numbers mean:
 
 - **d3.1-nano is the steadiest.** Its separation is above 75% in both languages with both wordings. No other selector reaches that.
 - **The wording can matter more than the model.** d3-lite is level with d3.1-nano under wording 2; under wording 1 it falls to 57% in Chinese, close to guessing. Whoever changes the wording has to measure again.
-- **The ranges overlap.** 24 questions are too few to rank d3.1-nano and d3-lite under wording 2, or kev-0.8b and the two larger Vela 3.1 models.
+- **The ranges overlap.** 24 questions are too few to rank d3.1-nano and d3-lite under wording 2, or kev-0.8b and the two larger Vela 3.1 models. The [next section](#d31-nano-and-d3-lite-on-288-questions) settles the first of the two with 288 questions.
 
 To recompute a row from the saved scores, without any model:
 
@@ -154,6 +154,44 @@ Wording 2:
     "deep": "GPT-6 Luna with high reasoning effort: about 13 times the cost and several times slower. Suitable for multi-step analysis, calculations, tricky or adversarial questions, and anything where a quick answer is likely to be wrong."
   }
 }
+```
+
+## d3.1-nano and d3-lite on 288 questions
+
+**Question.** How far behind is the smaller d3-lite, and does the result hold for questions that others wrote?
+
+**Method.** To the 48 everyday questions come 240 public ones: 40 calculations from [MGSM](https://huggingface.co/datasets/juletxara/mgsm) and 80 multiple-choice knowledge questions from [Global-MMLU-Lite](https://huggingface.co/datasets/CohereLabs/Global-MMLU-Lite), each in English and Chinese. [`tools/public_questions.py`](../tools/public_questions.py) downloads them, always the same sample; their text is not part of this repository. What counts as hard is the same as before: Qwen3.5-4B, asked alone, answers wrongly, which it does for 114 of the public ones. Each model judged them with both wordings. "Two readings" means a second reading with the two options in the other order, and the average of both scores.
+
+The table shows the separation, with wording 1 before the slash and wording 2 after it:
+
+| Questions | Number | d3.1-nano, one reading | d3.1-nano, two readings | d3-lite, one reading | d3-lite, two readings |
+|---|---:|---:|---:|---:|---:|
+| Everyday questions | 48 | 79% / 84% | 81% / 84% | 67% / 86% | 74% / 86% |
+| Public calculations | 80 | 79% / 80% | 77% / 81% | 53% / 60% | 55% / 59% |
+| Public knowledge questions | 160 | 73% / 75% | 73% / 76% | 39% / 61% | 51% / 66% |
+| All | 288 | 77% / 78% | 78% / 79% | 57% / 69% | 71% / 74% |
+| All, 95% range | 288 | 70–83% / 71–84% | 71–84% / 72–85% | 49–65% / 62–76% | 64–78% / 66–80% |
+
+What the numbers say:
+
+- **d3.1-nano is better and steadier.** With one reading it is 20 and 9 percentage points ahead of d3-lite on the 288 questions, and the 95% range of both differences stays above 0 (11 to 29 and 1 to 16).
+- **One reading is enough for d3.1-nano; d3-lite should read twice.** Two readings add 1 percentage point to d3.1-nano, and 14 and 5 to d3-lite, which depends more on the order of the options. Two readings also take twice the time.
+- **The default cut-off is strict for the public questions.** At 0.18, 193 of the 240 go to the cloud and only 5 of the 114 hard ones stay behind, but 84 of the 126 easy ones go along. Another kind of question needs its own cut-off.
+- **Read the calculations with care.** Qwen3.5-4B gets only 10 of those 80 right, so there are few easy ones, and the 95% range of the separation is 30 percentage points wide.
+
+**Letters or numbers for the options.** The knowledge questions above had options numbered 1 to 4. With the letters A to D the same questions give another result:
+
+| Options marked with | d3.1-nano, wording 1 / 2 | d3-lite, wording 1 / 2 |
+|---|---:|---:|
+| numbers 1 to 4 | 73% / 75% | 39% / 61% |
+| letters A to D | 50% / 57% | 45% / 50% |
+
+The selector itself answers with A or B, and letters in the question pull it: when B is the right option d3.1-nano gives 0.49 on average, when A is, 0.29. The score then follows the letter and not the difficulty. So number the options of a question before it is scored.
+
+To compute any cell again from the saved scores, such as d3.1-nano on the public questions with wording 1:
+
+```powershell
+python tools/calibrate.py --selector data/measured/public/one-reading/wording-1/d3.1-nano.jsonl --on-device data/measured/public/on_device.jsonl
 ```
 
 ## Every question and its outcome
@@ -192,4 +230,4 @@ Score: what d3.1-nano gave, English / Chinese. "PC alone": was Qwen3.5-4B right?
 - 24 questions are few. One question more or less moves a result by 2 to 4 percentage points.
 - The questions are short, single and have one checkable answer. Conversations, documents and open-ended writing were not measured.
 - Another on-device model makes other questions hard. The cut-off belongs to Qwen3.5-4B without thinking.
-- Nothing was measured on a laptop, a GPU or an NPU.
+- On a laptop only the selector was measured, not the whole chain. AMD GPUs and NPUs were not measured at all.

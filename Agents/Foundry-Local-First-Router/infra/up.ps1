@@ -24,6 +24,7 @@ param(
     [Parameter(ParameterSetName = 'Create')] [int] $Capacity = 50,
     [Parameter(ParameterSetName = 'Existing', Mandatory)] [string] $CloudEndpoint,
     [Parameter(ParameterSetName = 'Existing', Mandatory)] [string] $CloudDeployment,
+    [ValidateSet('auto', 'd3.1-nano', 'd3.1-nano-INT4', 'd3-lite')] [string] $Selector = 'auto',
     [string] $OnDeviceModel,
     [string] $Python = 'python'
 )
@@ -63,13 +64,20 @@ function Read-Az([string[]] $Arguments) {
     if ($LASTEXITCODE -eq 0 -and $text) { return ($text | Out-String | ConvertFrom-Json) }
 }
 
+# d3.1-nano needs 5.2 GB of GPU memory and its INT4 version 2.8 GB. The original also starts on a smaller GPU, but there it is five times slower than the INT4 version.
+$gpuMB = 0
+if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { $gpuMB = [int](& nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | Select-Object -First 1) }
+$gpu = $gpuMB -ge 3500
+if ($Selector -eq 'auto') { $Selector = if ($gpu -and $gpuMB -lt 7500) { 'd3.1-nano-INT4' } else { 'd3.1-nano' } }
+
 Invoke-Step '1/5 Check this computer and the Azure sign-in' {
     $version = & $Python -c "import sys; print('%d.%02d' % sys.version_info[:2])"
     if ($LASTEXITCODE -ne 0 -or [version]$version -lt [version]'3.11') { throw "Python 3.11 or later is needed; '$Python' is $version. Pass another one with -Python." }
     $freeGB = [math]::Round((Get-PSDrive -Name (Split-Path -Qualifier $home_).TrimEnd(':')).Free / 1GB)
     if ($freeGB -lt 15) { throw "$freeGB GB free on the drive of $home_; 15 GB are needed. Set LOCAL_FIRST_HOME to a folder on another drive." }
     $memoryGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
-    if ($memoryGB -lt 24) { Write-Warning "$memoryGB GB of memory. Without a GPU the two on-device models take about 15 GB of it." }
+    if ($Selector -eq 'd3.1-nano-INT4' -and -not $gpu) { throw 'd3.1-nano-INT4 needs an NVIDIA GPU with at least 4 GB. Leave -Selector out, and one that fits is chosen.' }
+    if ($memoryGB -lt 24 -and -not $gpu) { Write-Warning "$memoryGB GB of memory. Without a GPU the two on-device models take about 15 GB of it." }
     $script:account = Read-Az @('account', 'show')
     if (-not $script:account) { throw 'Azure CLI is missing or not signed in. Run: az login' }
     Write-Host "   Python $version, $freeGB GB free, $memoryGB GB memory, subscription '$($script:account.name)'"
@@ -104,17 +112,22 @@ if ($PSCmdlet.ParameterSetName -eq 'Create') {
 Invoke-Step '3/5 Install the Python packages' {
     # Run every time: it also repairs an environment that an interrupted run left half-built.
     Invoke-Tool 'Creating the Python environment failed.' { & $Python -m venv (Join-Path $home_ 'venv') }
-    $gpu = [bool](Get-Command nvidia-smi -ErrorAction SilentlyContinue)
     $index = if ($gpu) { 'https://download.pytorch.org/whl/cu132' } else { 'https://download.pytorch.org/whl/cpu' }
     Invoke-Tool 'Installing PyTorch failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $repo 'requirements-torch.txt') --index-url $index }
     Invoke-Tool 'Installing the packages failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $repo 'requirements.txt') }
-    Write-Host "   $venvPython ($(if ($gpu) { 'NVIDIA GPU found' } else { 'CPU only' }))"
+    if ($Selector -eq 'd3.1-nano-INT4') { Invoke-Tool 'Installing the packages for the INT4 selector failed.' { & $venvPython -m pip install --quiet --disable-pip-version-check -r (Join-Path $repo 'requirements-int4.txt') } }
+    Write-Host "   $venvPython ($(if ($gpu) { "NVIDIA GPU with $([math]::Round($gpuMB / 1024)) GB" } else { 'CPU only' }))"
 }
 
 $settings = [ordered]@{
     cloud_endpoint   = $cloud.endpoint
     cloud_deployment = $cloud.deployment
-    selector_path    = Join-Path $home_ 'd3.1-nano'
+    selector_path    = Join-Path $home_ $Selector
+}
+if ($Selector -eq 'd3-lite') {
+    # It judges much better when it reads the two places in both orders. This cut-off was chosen for that; see docs/RESULTS.md.
+    $settings.selector_both_orders = $true
+    $settings.cutoff = 0.59
 }
 if ($OnDeviceModel) { $settings.on_device_model = $OnDeviceModel }
 $configPath = Join-Path $home_ 'config.json'
@@ -124,7 +137,7 @@ Invoke-Step '4/5 Download the two on-device models' {
     $env:LOCAL_FIRST_HOME = $home_
     Push-Location -LiteralPath $repo
     try {
-        Invoke-Tool 'Downloading d3.1-nano failed.' { & $venvPython tools/get_selector.py --to $settings.selector_path }
+        Invoke-Tool "Downloading $Selector failed." { & $venvPython tools/get_selector.py --model $Selector --to $settings.selector_path }
         Invoke-Tool 'Foundry Local could not download or load the model.' {
             & $venvPython -c "from localfirst.config import load_config; from localfirst.engines import OnDeviceModel; m = OnDeviceModel(load_config().on_device_model); print('   ' + m.name + ' is ready'); m.close()"
         }
