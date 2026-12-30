@@ -4,7 +4,7 @@
 [![本机](https://img.shields.io/badge/%E6%9C%AC%E6%9C%BA-Foundry%20Local%202.5%20%C2%B7%20Qwen3.5--4B-0078D4)](#目的)
 [![云端](https://img.shields.io/badge/%E4%BA%91%E7%AB%AF-Microsoft%20Foundry%20%C2%B7%20gpt--6--sol-0078D4)](#目的)
 [![部署](https://img.shields.io/badge/%E9%83%A8%E7%BD%B2-PowerShell%20%2B%20Bicep-0078D4)](#操作步骤)
-[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-21%20unittest-0078D4)](docs/TESTING_CN.md)
+[![离线测试](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E6%B5%8B%E8%AF%95-23%20unittest-0078D4)](docs/TESTING_CN.md)
 
 作者：魏新宇 · [English](README.md)
 
@@ -215,7 +215,7 @@ python -m unittest discover -s tests
 最后一条命令运行离线测试，不需要模型、软件包和 Azure 权限，结尾是：
 
 ```text
-Ran 21 tests in <n>s
+Ran 23 tests in <n>s
 
 OK
 ```
@@ -319,7 +319,7 @@ time      selector 1.7 s, answer 0.6 s
 8
 ```
 
-加载两个本机模型要 26 秒，重启后第一次约 2 分钟，所以要连续提问时，像[结果 1](#结果-1三个部分能当成一个程序来用) 那样不带问题直接启动。`--keep-on-device` 绝不联系云端，`--json` 让每个答案输出一个 JSON 对象。在您自己的程序里，`open_router()` 启动时会向 Entra ID 取一次登录令牌，请求里不含任何问题；如果所有问题都要留在 PC 上，用 `open_router(sign_in=False)` 省掉这一步。
+加载两个本机模型要 26 秒，重启后第一次约 2 分钟，所以要连续提问时，像[结果 1](#结果-1三个部分能当成一个程序来用) 那样不带问题直接启动。d3.1-nano 单独占一个进程（`python -m localfirst.selector`），和 Qwen3.5-4B 同时加载，在任务管理器里能看到它自己用了多少 CPU 和内存。`--keep-on-device` 绝不联系云端，`--json` 让每个答案输出一个 JSON 对象。在您自己的程序里，`open_router()` 启动时会向 Entra ID 取一次登录令牌，请求里不含任何问题；如果所有问题都要留在 PC 上，用 `open_router(sign_in=False)` 省掉这一步。
 
 在您自己的程序里，只加载一次路由器，然后一直用它。把下面的代码存成这个文件夹里的 `example.py`，运行 `& $python example.py`：
 

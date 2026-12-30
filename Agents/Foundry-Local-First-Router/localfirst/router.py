@@ -9,11 +9,15 @@ from typing import Protocol
 class Selector(Protocol):
     def p_cloud(self, question: str) -> float: ...
 
+    def close(self) -> None: ...
+
 
 class Engine(Protocol):
     name: str
 
     def answer(self, question: str) -> str: ...
+
+    def close(self) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -57,5 +61,5 @@ class LocalFirstRouter:
         return Answer(text, place, engine.name, p_cloud, judged - started, time.perf_counter() - judged)
 
     def close(self) -> None:
-        for engine in (self.on_device, self.cloud):
-            engine.close()
+        for part in (self.selector, self.on_device, self.cloud):
+            part.close()

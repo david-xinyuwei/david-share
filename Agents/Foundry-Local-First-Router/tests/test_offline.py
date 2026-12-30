@@ -5,6 +5,7 @@
 They need Python only: no package, no model, no network, no sign-in.
 """
 import json
+import os
 import statistics
 import sys
 import tempfile
@@ -21,7 +22,7 @@ import localfirst.__main__ as command_line  # noqa: E402
 from grading import is_right  # noqa: E402
 from localfirst.config import Config, load_config  # noqa: E402
 from localfirst.router import LocalFirstRouter, PlaceFailed  # noqa: E402
-from localfirst.selector import CLOUD, D3Selector, asked  # noqa: E402
+from localfirst.selector import CLOUD, D3Selector, SelectorProcess, asked  # noqa: E402
 
 QUESTIONS = {q["id"]: q for q in calibrate.load(ROOT / "data" / "questions.jsonl")}
 
@@ -91,11 +92,55 @@ class SignIn(unittest.TestCase):
     def test_the_program_signs_in_while_it_loads_but_not_when_every_question_stays_on_the_pc(self):
         for arguments, times in (([], 1), (["--keep-on-device"], 0)):
             with self.subTest(arguments=arguments), mock.patch("localfirst.engines.CloudModel") as cloud, \
-                    mock.patch("localfirst.engines.OnDeviceModel"), mock.patch("localfirst.selector.D3Selector"), \
+                    mock.patch("localfirst.engines.OnDeviceModel"), mock.patch("localfirst.selector.SelectorProcess"), \
                     mock.patch("localfirst.load_config", return_value=Config("https://example", "gpt-6-sol")), \
                     mock.patch("builtins.input", return_value=""), mock.patch.object(sys, "argv", ["localfirst", *arguments]):
                 self.assertEqual(command_line.main(), 0)
                 self.assertEqual(cloud.return_value.sign_in.call_count, times)
+
+
+class OwnProcess(unittest.TestCase):
+    """The selector's own process, started for real, with stand-ins for PyTorch and for the model package."""
+
+    PACKAGE = """
+def load_d3(path, device):
+    return Model()
+
+class Model:
+    def system_one(self, state, questions):
+        print("a library talks")
+        if state == "too long":
+            return {"answers": {"place": {"error": "longer than the model can read"}}}
+        return {"answers": {"place": {"probabilities": {"cloud": len(state) / 100}}}}
+"""
+
+    def start(self, folder, package):
+        for name, text in (("torch.py", "class cuda:\n    is_available = staticmethod(lambda: True)\n"), ("d3q/__init__.py", ""), ("d3q/load.py", package)):
+            (Path(folder) / name).parent.mkdir(exist_ok=True)
+            (Path(folder) / name).write_text(text, encoding="utf-8")
+        with mock.patch.dict(os.environ, PYTHONPATH=str(folder)):
+            return SelectorProcess(folder)
+
+    def test_scores_and_reasons_come_back_and_the_process_ends_with_the_program(self):
+        with tempfile.TemporaryDirectory() as folder:
+            selector = self.start(folder, self.PACKAGE)
+            try:
+                self.assertEqual(selector.p_cloud("一个字节有多少位？"), 0.09)
+                with self.assertRaisesRegex(RuntimeError, "longer than the model can read"):
+                    selector.p_cloud("too long")
+                self.assertEqual(selector.p_cloud("two\nlines"), 0.09)
+            finally:
+                selector.close()
+            self.assertEqual(selector._process.returncode, 0)
+
+    def test_a_selector_that_cannot_be_loaded_says_why(self):
+        with tempfile.TemporaryDirectory() as folder:
+            selector = self.start(folder, "raise OSError('the weights are missing')")
+            try:
+                with self.assertRaisesRegex(RuntimeError, "could not be loaded: the weights are missing"):
+                    selector.wait_until_loaded()
+            finally:
+                selector.close()
 
 
 class Settings(unittest.TestCase):

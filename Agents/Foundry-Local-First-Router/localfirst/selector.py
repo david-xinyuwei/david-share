@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
+import signal
+import subprocess
 import sys
 from pathlib import Path
 
@@ -77,3 +80,68 @@ class D3Selector:
             if "error" in answer:
                 raise RuntimeError(f"the selector could not judge this question: {answer['error']}")
         return sum(float(answer["probabilities"][CLOUD]) for answer in answers) / len(answers)
+
+
+class SelectorProcess:
+    """D3Selector in a process of its own, which starts loading at once. The on-device model can load at the same time, and Windows
+    shows what the selector takes by itself. The two processes talk through pipes; no port is opened."""
+
+    def __init__(self, path: str | Path, both_orders: bool = False):
+        package = str(Path(__file__).resolve().parent.parent)
+        paths = os.pathsep.join(filter(None, (package, os.environ.get("PYTHONPATH"))))
+        self._process = subprocess.Popen(
+            [sys.executable, "-m", "localfirst.selector", str(path), *(["--both-orders"] if both_orders else [])],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONPATH": paths},
+        )
+        self._loaded = False
+
+    def _next(self) -> dict:
+        line = self._process.stdout.readline()
+        reply = json.loads(line) if line else {"error": "the selector process has ended"}
+        if "error" in reply:
+            raise RuntimeError(reply["error"])
+        return reply
+
+    def wait_until_loaded(self) -> None:
+        if not self._loaded:
+            self._next()
+            self._loaded = True
+
+    def p_cloud(self, question: str) -> float:
+        self.wait_until_loaded()
+        self._process.stdin.write(json.dumps(question) + "\n")
+        self._process.stdin.flush()
+        return self._next()["p_cloud"]
+
+    def close(self) -> None:
+        with contextlib.suppress(OSError):
+            self._process.stdin.close()  # the process ends when there is nothing more to read
+        try:
+            self._process.wait(10)
+        except subprocess.TimeoutExpired:
+            self._process.kill()
+        self._process.stdout.close()
+
+
+def serve(path: str, both_orders: bool) -> None:
+    """The other end of the pipes: one JSON line per question, one per score."""
+    replies, sys.stdout = sys.stdout, sys.stderr  # what a library prints must not mix with the scores
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C is for the program that asks; it closes the pipe
+
+    def reply(**message) -> None:
+        print(json.dumps(message), file=replies, flush=True)
+
+    try:
+        selector = D3Selector(path, both_orders=both_orders)
+    except Exception as error:
+        return reply(error=f"the selector could not be loaded: {error}")
+    reply(loaded=True)
+    for line in sys.stdin:
+        try:
+            reply(p_cloud=selector.p_cloud(json.loads(line)))
+        except Exception as error:
+            reply(error=str(error))
+
+
+if __name__ == "__main__":
+    serve(sys.argv[1], "--both-orders" in sys.argv[2:])

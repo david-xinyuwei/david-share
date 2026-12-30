@@ -18,7 +18,7 @@ from localfirst import PlaceFailed, load_config  # noqa: E402
 from localfirst.config import HOME  # noqa: E402
 from localfirst.engines import CloudModel, OnDeviceModel  # noqa: E402
 from localfirst.router import LocalFirstRouter  # noqa: E402
-from localfirst.selector import D3Selector  # noqa: E402
+from localfirst.selector import SelectorProcess  # noqa: E402
 
 EASY, HARD = "HS08", "HM06"
 
@@ -49,7 +49,7 @@ def main() -> int:
         checks.append({"name": name, "status": "PASS" if ok else "FAIL", "seen": seen})
         print(f"{checks[-1]['status']}  {name}\n      {seen}", flush=True)
 
-    selector, on_device = D3Selector(config.selector_path, both_orders=config.selector_both_orders), OnDeviceModel(config.on_device_model, config.context_tokens)
+    selector, on_device = SelectorProcess(config.selector_path, config.selector_both_orders), OnDeviceModel(config.on_device_model, config.context_tokens)
     cloud = Recorder(CloudModel(config.cloud_endpoint, config.cloud_deployment, config.cloud_effort))
     router = LocalFirstRouter(selector, on_device, cloud, config.cutoff)
     try:
