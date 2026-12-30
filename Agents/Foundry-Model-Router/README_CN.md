@@ -14,44 +14,43 @@
 
 应用照常发请求，model router 从一个模型池里为这个提示词选一个模型，返回所选模型的回答。Ignite 2026 上它多了几种调用方式（Microsoft Learn，[What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router)）：原生支持 Responses API；以及预览版的 Auto（`"model": "auto"`，不用部署）、给 Claude 模型用的 Messages API、按单个请求设置的路由控制项、Responses API 的会话亲和、路由请求优先交给你自己的部署，还有 Azure AI Gateway 里的自动选模型。
 
-测试回答四个问题：
-
-1. model router 能不能处理多轮、带工具的 Responses API 请求，以及 Chat Completions？什么都不部署时，Auto 会怎么做？（[结果 1](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)）
-2. 如果你的资源里有 router 所选模型的部署，路由请求会不会交给这个部署？（[结果 2](#结果-211-月-30-日路由请求转到了我们自己的部署上12-月-3-日没有)）
-3. Messages API 能不能路由 Claude 模型？（[结果 3](#结果-3messages-api-能路由-claude-模型)）
-4. 通过 Azure AI Gateway 使用 model router，和直接调用相比有什么不同？（[结果 4](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署)）
-
-测试照着 Microsoft Learn 的 model router 页面来做，提示词用 [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191` 中 lab 28 的 10 道题。2026 年 11 月 30 日在瑞典中部（Sweden Central）的一个订阅里跑了 4 项直接调用 model router 的测试，其中 Messages API 那项用的是另一个有 Claude 部署的订阅；表现全部和 Learn 的描述一致。12 月 3 日用发布的脚本重放，测试 1 和 2 复现了，测试 3 没有：Azure Monitor 把路由请求计在 `router-practice` 上，而不是我们的部署上。经网关的用法在配套仓库 [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) 里实测，[结果 4](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署) 概括了它的结果 3。答案见[实现效果](#实现效果)；Ignite 的说法与我们实测的对照见 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)。要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
-
 <img src="images/official_blog_model-router-whats-new.png" width="900" alt="微软配图，标题为 What's new in model router，分三行。Start and build：Auto（Preview），把 model 设为 auto，无需部署；Responses and Messages APIs（Preview），Responses API 和给 Claude 模型用的 Messages API；Agents and coding tools。Route and steer：来自 OpenAI、Anthropic、Microsoft AI、xAI、DeepSeek 等的新模型；Per-request controls（Preview）；Session affinity（Preview）。Evaluate and extend：Your deployments first（Preview），先用 PTU，再用按量付费部署；Evaluate and monitor；AI Gateway（Preview），为网关的模型别名自动选模型。">
 
 来源：Microsoft Foundry 博客文章《Model router in Foundry Models》（2026 年 11 月 18 日，[文章](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/model-router-in-foundry-models-start-in-one-line-route/ba-p/4573543)）的第一张图，原样展示。本测试覆盖了 Auto、Responses 和 Messages API、一项按请求的控制、会话亲和、优先用自己的部署，以及通过配套仓库覆盖的 AI Gateway；没有覆盖 agent 与编程工具、逐个新模型，以及评估与监控。
+
+我们照着 Microsoft Learn 的 model router 页面做了四项直接调用的测试，提示词用 [`Azure/aigateway`](https://github.com/Azure/aigateway/tree/feac191bd69d7a2fa4fdba5c233f3a1d1c40fc65/labs) 在提交 `feac191` 中 lab 28 的 10 道题，记下它选了哪个模型、排序用了多久、由哪个部署回答。经网关的用法在配套仓库 [Azure-AI-Gateway](https://github.com/david-xinyuwei/david-share/tree/master/Agents/Azure-AI-Gateway) 里实测。
+
+四个问题和答案在[实现效果](#实现效果)开头的表里；Ignite 的说法与实测的对照在 [Ignite 2026 的说法与我们的实测](#ignite-2026-的说法与我们的实测)；每项测试的输入和输出在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；要在自己的订阅里跑同样的测试，按[操作步骤](#操作步骤)做。
+
+依据这里的数字下结论之前，先了解四点：
+
+1. **正式发布还是预览版。** model router 版本 `2025-11-18` 已正式发布。Microsoft Learn 的 [What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router) 把 Auto、Messages API、按请求的控制项、Responses API 的会话亲和、路由请求优先交给自己的部署，以及 AI Gateway 里的自动选模型标为预览版；原生的 Responses API 支持没有标预览。上面那张博客配图则在 Responses 和 Messages 两个 API 上共用一个 Preview 标记。
+2. **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字是单次观测，不是基准测试。
+3. **占位符。** `results/` 里的订阅、租户、用户、资源组和 Foundry 资源名都换成了 `<foundry-account>` 这类占位符；请求 ID 保留。记录里没有任何密钥或令牌。
+4. **提示词。** 大多数请求用的是微软 AI Gateway 实验 lab 28 的 10 道题，5 道简单、5 道难；两轮对话和工具调用是我们自己的。相对 Learn 示例的改动列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
 
 <img src="images/test-setup-zh.png" width="900" alt="测试环境示意图。左框是一台经互联网连接的 Windows 11 测试电脑：PowerShell 7 运行阶段脚本，使用 Azure CLI；每个请求带 Microsoft Entra 令牌和 Foundry-Features 请求头；客户端记录 HTTP 状态、秒数、回答的模型和路由详情，并读取 Azure Monitor 按部署统计的请求数。右框是我们的订阅，瑞典中部的一个资源组：关闭本地密钥的 Foundry 资源，里面有 model router 部署 router-practice（model-router 2025-11-18，Balanced，路由子集 gpt-5.4-mini、gpt-6-sol 和 gpt-5.4-nano，容量 10），以及部署 gpt-5.4-mini、gpt-6-sol 和 gpt-5.4-nano；Azure Monitor；Microsoft Entra ID。下方是微软运营的 model router：给模型排序，资源里没有所选模型的部署时由 router 管理的容量提供服务；以及位于 East US 2 的第二个订阅，带 13 个 Claude 部署，只用于 Messages API 测试。">
 
 图里画的是每个请求走的路径，以及我们在哪里取数。脚本用 Microsoft Entra 令牌调用 Foundry 资源自己的端点 `https://<foundry-account>.services.ai.azure.com/openai/v1/...`，因为资源关闭了本地密钥；中间没有网关。这是一张原创的解释图。
 
-依据这里的数字下结论之前，先了解四件事：
-
-- **正式发布还是预览版。** model router 版本 `2025-11-18` 已正式发布。Microsoft Learn 的 [What's new in model router](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/whats-new-model-router) 把 Auto、Messages API、按请求的控制项、Responses API 的会话亲和、路由请求优先交给自己的部署，以及 AI Gateway 里的自动选模型标为预览版；原生的 Responses API 支持没有标预览。上面那张博客配图则在 Responses 和 Messages 两个 API 上共用一个 Preview 标记。
-- **一次运行，一次一个请求。** 每个数字都是 2026 年 11 月 30 日的一次观测，从东亚的一台电脑经互联网发到瑞典中部。计时从发出请求到收完整个回答，包含这段网络传输时间。这些数字是单次观测，不是基准测试。
-- **占位符。** `results/` 里的订阅、租户、用户、资源组和 Foundry 资源名都换成了 `<foundry-account>` 这类占位符；请求 ID 保留。记录里没有任何密钥或令牌。
-- **提示词。** 大多数请求用的是微软 AI Gateway 实验 lab 28 的 10 道题，5 道简单、5 道难；两轮对话和工具调用是我们自己的。相对 Learn 示例的改动列在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#方法)。
-
 ## 实现效果
 
-按阶段脚本的顺序，4 项结果：
+四个问题和答案，按阶段脚本的顺序：
 
-1. [直接调用 model router，多轮和工具都能用，Auto 不需要部署](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)：每次调用的排序（ranking）用时 23 到 34 ms。
-2. [11 月 30 日路由请求转到了我们自己的部署上，12 月 3 日没有](#结果-211-月-30-日路由请求转到了我们自己的部署上12-月-3-日没有)：11 月 30 日计入统计的 20 次全部记在我们的部署上，router 容量上为 0；12 月 3 日无论在新资源还是在 11 月 30 日的资源上，每个请求都计在 `router-practice` 上。
-3. [Messages API 能路由 Claude 模型](#结果-3messages-api-能路由-claude-模型)：两个提示词 Auto 都选了 `claude-opus-5-5`。
-4. [通过 AI Gateway 时，model router 只负责排序，回答的是我们自己的部署](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署)：所有难题都交给了 `gpt-6-sol`；门户 trace 里排序用了 31 ms。
+| 序号 | 问题 | 答案 | 测试日期和完整数据 |
+|---|---|---|---|
+| 1 | model router 能不能处理多轮、带工具的 Responses API 请求，以及 Chat Completions？什么都不部署时，Auto 会怎么做？ | [都能，Auto 不需要部署](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)：每次调用的排序（ranking）用时 23 到 34 ms | 2026 年 11 月 30 日，12 月 3 日重放一致：[每项测试及其结果](docs/RESULTS_CN.md#每项测试及其结果) |
+| 2 | 你的资源里有 router 所选模型的部署时，路由请求会不会交给这个部署？ | [11 月 30 日会，12 月 3 日没有](#结果-211-月-30-日路由请求转到了我们自己的部署上12-月-3-日没有)：11 月 30 日计入统计的 20 次全部记在我们的部署上，router 容量上为 0；12 月 3 日无论在新资源还是在 11 月 30 日的资源上，每个请求都计在 `router-practice` 上 | 这两天：[三个时间窗口](docs/RESULTS_CN.md#测试-3三个时间窗口)、[12 月 3 日的重放](docs/RESULTS_CN.md#12-月-3-日的重放) |
+| 3 | Messages API 能不能路由 Claude 模型？ | [能](#结果-3messages-api-能路由-claude-模型)：两个提示词 Auto 都选了 `claude-opus-5-5` | 11 月 30 日：[每项测试的更多细节](docs/RESULTS_CN.md#每项测试的更多细节) |
+| 4 | 通过 Azure AI Gateway 使用 model router，和直接调用相比有什么不同？ | [model router 只负责排序，回答的是我们自己的部署](#结果-4通过-ai-gateway-时model-router-只负责排序回答的是我们自己的部署)：所有难题都交给了 `gpt-6-sol`；门户 trace 里排序用了 31 ms | 11 月 30 日，在配套仓库里测：[Azure-AI-Gateway 的结果 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README_CN.md#结果-3网关的模型选择把所有难题都交给了较大的模型) |
 
-数据来源：结果 1 到 3 来自直接调用 model router 的 4 项测试，2026 年 11 月 30 日在瑞典中部（Sweden Central）的一个订阅里运行，用的是 lab 28 的 10 道题：测试 1 和 2 合成结果 1；测试 4 用 Messages API，在另一个有 Claude 部署的订阅上运行。结果 4 概括的是配套仓库里的一项测试，即 [Azure-AI-Gateway 的结果 3](https://github.com/david-xinyuwei/david-share/blob/master/Agents/Azure-AI-Gateway/README_CN.md#结果-3网关的模型选择把所有难题都交给了较大的模型)，它的脚本和原始响应都在那里。12 月 3 日用发布的脚本重放，复现了结果 1，没有复现结果 2；[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#12-月-3-日的重放) 逐个窗口列出了重放结果，日志和原始文件在 [`results/replay/`](results/replay/)。[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#每项测试及其结果) 还列出了每项测试的结果、测试环境、每个阶段的用时和运行中出过的问题。11 月 30 日运行的控制台日志和保存的响应在 [`results/`](results/)，各项结果的数字在 [`results/summary.json`](results/summary.json)；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 说明每个脚本和离线测试做什么；图片的来源见 [`NOTICE.md`](NOTICE.md) 和 [`images/SOURCES.json`](images/SOURCES.json)。
+结果 1 到 3 来自 4 项直接调用 model router 的测试，2026 年 11 月 30 日在瑞典中部（Sweden Central）的一个订阅里运行，表现全部和 Learn 的描述一致：测试 1 和 2 合成结果 1，测试 3 是结果 2，测试 4 用 Messages API，在另一个有 Claude 部署的订阅上运行，是结果 3。结果 4 的脚本和原始响应在配套仓库里。12 月 3 日用发布的脚本重放，复现了结果 1，没有复现结果 2。
+
+[`docs/RESULTS_CN.md`](docs/RESULTS_CN.md) 还有测试环境、每个阶段的用时和运行中出过的问题；11 月 30 日的控制台日志和保存的响应在 [`results/`](results/)，重放的在 [`results/replay/`](results/replay/)，各项结果的数字在 [`results/summary.json`](results/summary.json)；[`docs/TESTING_CN.md`](docs/TESTING_CN.md) 说明每个脚本和离线测试做什么；图片的来源见 [`NOTICE.md`](NOTICE.md) 和 [`images/SOURCES.json`](images/SOURCES.json)。
 
 ### 结果 1：直接调用 model router，多轮和工具都能用，Auto 不需要部署
 
-做法（Learn 的 model router 页面）：用 REST API 部署 `router-practice`，模型 `model-router` 版本 `2025-11-18`，路由模式 Balanced，路由子集（routing subset）为 `gpt-5.4-mini`、`gpt-6-sol` 和 `gpt-5.4-nano`，容量 10。资源关闭了本地密钥，所以我们在 Foundry 资源上用 Microsoft Entra 令牌调用它，并带上 `Foundry-Features: ModelRouterControls=V1Preview`，让每个响应都附带路由细节。最后调用不需要部署的 `model=auto`。控制台输出如下：
+做法（Learn 的 model router 页面）：用 REST API 部署 `router-practice`，模型 `model-router` 版本 `2025-11-18`，路由模式 Balanced，路由子集（routing subset）为 `gpt-5.4-mini`、`gpt-6-sol` 和 `gpt-5.4-nano`，容量 10。资源关闭了本地密钥，所以用 Microsoft Entra 令牌调用，并带上 `Foundry-Features: ModelRouterControls=V1Preview`，让每个响应都附带路由细节。最后调用不需要部署的 `model=auto`。控制台输出如下：
 
 ```text
 PS> POST https://<foundry-account>.services.ai.azure.com/openai/v1/responses  model=router-practice  input='Is 17 a prime number? Answer yes or no.'  (Foundry-Features: ModelRouterControls=V1Preview)
@@ -331,7 +330,9 @@ python scripts/preflight.py
 ./scripts/s04_router_calls.ps1          # window A: Responses, turns, a tool, Chat Completions, Auto
 ```
 
-`s04_router_setup.ps1` 用 REST API 部署 `router-practice`，并列出资源上的部署。`s04_router_calls.ps1` 发出[结果 1](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)的那些调用，再发 lab 28 的 10 个提示词；第 3 步的角色还没生效时，它遇到 HTTP 401 或 403 会每 20 s 重试一次。最后打印自己的时间窗口，例如 `STAGE4B=DONE window 2026-11-30T03:41:24Z .. 2026-11-30T03:42:35Z`。如果你的订阅能购买 Claude，`s04_router_setup.ps1 -Claude -Org <organization> -Industry <industry> -Country <country>` 还会把两个 Claude 模型部署进路由子集。
+`s04_router_setup.ps1` 用 REST API 部署 `router-practice`，并列出资源上的部署。`s04_router_calls.ps1` 发出[结果 1](#结果-1直接调用-model-router多轮和工具都能用auto-不需要部署)的那些调用，再发 lab 28 的 10 个提示词；第 3 步的角色还没生效时，它遇到 HTTP 401 或 403 会每 20 s 重试一次。最后打印自己的时间窗口，例如 `STAGE4B=DONE window 2026-11-30T03:41:24Z .. 2026-11-30T03:42:35Z`。
+
+如果你的订阅能购买 Claude，`s04_router_setup.ps1 -Claude -Org <organization> -Industry <industry> -Country <country>` 还会把两个 Claude 模型部署进路由子集。
 
 ### 5. 优先用自己的部署
 
