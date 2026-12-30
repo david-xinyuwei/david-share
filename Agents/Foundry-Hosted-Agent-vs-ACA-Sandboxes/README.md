@@ -12,73 +12,52 @@ Author: Xinyu Wei · [中文](README_CN.md)
 
 To give every user an isolated copy of an agent, a team has two ways: let Foundry run it as a [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents), or run it in [Azure Container Apps (ACA) Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview) that the team manages itself. We ran one small containerized program unchanged on both sides, on 22 and 23 December 2026 in Sweden Central, and compared three things: how fast each service starts and answers, what survives a stop or a crash, and what the team can operate itself.
 
-The sandbox underneath is the same; the difference is who manages what. With a hosted agent, you own the code inside the sandbox, and the platform owns [the endpoint, identity, scaling and session state](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works) around it. ACA Sandboxes have suspend and resume built in, and you create, stop, resume and delete them yourself. The program counts every step twice, in memory and in a file in `$HOME`, so after each stop, crash or copy its answer shows what was kept.
-
-The four figures below come from Microsoft, with nothing inside them changed: two slides from the public deck of the Microsoft Ignite 2026 session [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448), the architecture diagram of Microsoft Learn and the figure of the ACA Sandboxes documentation.
-
-<img src="images/official-ignite-brk448-s09.png" width="900" alt="Slide 9 of the public deck of Microsoft Ignite 2026 session BRK448, titled Azure Container Apps Sandboxes. Upper half: Trusted by, with the logos of six organizations. Lower half: Foundation Layer across, followed by five names: Microsoft Foundry Agent Service, Microsoft Copilot Studio, GitHub Copilot experiences, Azure SRE Agent, Azure Container Apps Express.">
-
-[BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448), slide 9, lower half: Azure Container Apps (ACA) Sandboxes is the foundation layer across Microsoft Foundry Agent Service and four other products. (The organizations in the upper half are Microsoft's references and had no part in this test.) The two sides of this comparison are therefore the same kind of sandbox. The hosted agent API says so too: reading a session's compute returned `"provider": "aca_sandboxes"` on 23 December 2026. What differs is which operations each service hands to you, and what it does for you.
-
-<img src="images/official-ignite-brk448-s08.png" width="900" alt="Slide 8 of the public deck of Microsoft Ignite 2026 session BRK448, titled Azure Container Apps Sandboxes, Generally Available. Three columns: Secure microVMs, hardware-isolated, networking, identity; Short-lived and long running agentic workloads with context preserved; Run ultrafast bursty executions with no idle compute cost.">
-
-[BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448), slide 8: ACA Sandboxes is generally available, and the product group names three properties: hardware-isolated microVMs, context that is preserved, and no compute cost while idle. Results 1 and 4 below check what "context preserved" means after a stop, a crash and an idle period, on this service and on hosted agents.
+The sandbox underneath is [the same](#side-by-side); the difference is who manages what. With a hosted agent, you own the code inside the sandbox, and the platform owns [the endpoint, identity, scaling and session state](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works) around it. ACA Sandboxes have suspend and resume built in, and you create, stop, resume and delete them yourself. The program counts every step twice, in memory and in a file in `$HOME`, so after each stop, crash or copy its answer shows what was kept.
 
 <img src="images/official-learn-hosted-agent-architecture.png" width="700" alt="Diagram of Microsoft Learn: the architecture of a hosted agent. Clients call a dedicated agent endpoint over the Responses, Invocations, Invocations (WebSocket) or Activity protocol, authenticated with Microsoft Entra ID. Agent Service holds the container image, agent versions, agent identity and conversations, and starts a per-session VM-isolated sandbox that moves between active, idle and resumed states. The sandbox calls models, a Toolbox MCP endpoint and your own Azure services.">
 
-Microsoft Learn, [Hosted agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works), section "How it works", as rendered on 23 December 2026: every request passes the agent endpoint, which checks the Entra ID token, and every session gets its own VM-isolated sandbox. The versions, the agent identity and the session states around the sandbox belong to the platform.
+Source: the architecture figure of the Microsoft Learn page [Hosted agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works), as rendered on 23 December 2026, with a thin gray frame added. Every request passes the agent endpoint, which checks the Entra ID token, and every session gets its own VM-isolated sandbox. The versions, the agent identity and the session states around the sandbox belong to the platform.
 
 <img src="images/official-aca-docs-anatomy.png" width="900" alt="Figure Anatomy of a sandbox of the Azure Container Apps Sandboxes documentation. Portal, ACA CLI and SDKs reach a sandbox group through the control plane and the data plane. The group holds sandboxes that are Running or Stopped, for example a web app with an ingress port and an agent workspace with its memory persisted. Shared resources: disk images, sandbox snapshots with memory and disk, data volumes, secrets, identity. An ingress proxy routes a port to one sandbox and wakes it on request; an egress proxy applies per-sandbox policies.">
 
-[Azure Container Apps Sandboxes documentation](https://sandboxes.azure.com/docs/sandboxes/), figure "Anatomy of a sandbox", as rendered on 23 December 2026: you reach each sandbox of a group through the portal, the `aca` command line or an SDK. The proxy on the left opens a port of one sandbox and can wake it, the proxy on the right applies outbound rules per sandbox, and snapshots keep memory and disk. Microsoft Learn explains the same parts in the [overview of ACA Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview).
+Source: the figure "Anatomy of a sandbox" of the [Azure Container Apps Sandboxes documentation](https://sandboxes.azure.com/docs/sandboxes/), as rendered on 23 December 2026, with a thin gray frame added. You reach each sandbox of a group through the portal, the `aca` command line or an SDK. The proxy on the left opens a port of one sandbox and can wake it, the proxy on the right applies outbound rules per sandbox, and snapshots keep memory and disk. Microsoft Learn explains the same parts in the [overview of ACA Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview).
 
-The test answers five questions:
+The speed and interruption tests ran twice on both sides: 20 rounds of start, stop and wake per side, 50 commands and requests, up to 50 instances started at once, and a running job that was killed, stopped or left alone. Every operation on a single instance was also called from the portal, the SDK, the command line and REST.
 
-1. How long does a new instance take to give its first answer, how fast does a stopped one come back, and what does it still know?
-2. How long do a command, a request and a file transfer take on a running instance?
-3. What happens when 50 instances are started at the same moment?
-4. What happens to a running job when the application dies, the instance is stopped, or nobody calls for longer than the idle time?
-5. Which everyday operations can you do on one instance, and from where: portal, Python SDK, command line or only REST?
+The five questions and answers are in the table that opens [Results](#results). The two services side by side, which one fits which case, and the limits, prices and regions are under [Choice, Limits and Prices](#choice-limits-and-prices). To repeat the test in your own subscription, follow the [Steps](#steps).
 
-The answers are under [Results](#results). Which service fits which case, with limits, prices and regions, is under [Choice, Limits and Prices](#choice-limits-and-prices). To repeat the test in your own subscription, follow the [Steps](#steps).
+Four things to know before you start:
+
+1. ACA Sandboxes is generally available, but its Python SDK 1.0.0b3 and data-plane API version 2026-09-01-preview are still previews.
+2. On hosted agents, running a command, opening a port and starting a stopped session are [preview operations](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute) that need a request header.
+3. The program calls no model, so model time is in none of the numbers.
+4. Each number comes from one region, one size and two days.
 
 <img src="images/test-setup-en.png" width="900" alt="Test set-up in Azure region Sweden Central. Left, who calls and times: a client sandbox in the same region runs perf.py, with the clock from just before the call until the whole answer has arrived; your PC runs lifecycle.py and operations.py, which kill the application, stop, start, wait and read. Top lane, Microsoft Foundry, hosted agent: the agent endpoint checks the Entra token, picks the version and finds the session; one sandbox per session, 1 vCPU and 2 GiB, provider aca_sandboxes; the platform keeps files in HOME, job progress in the state store and a trace of every call. Bottom lane, Azure Container Apps Sandboxes: port 8088 checks the Entra token or the caller's address and wakes a stopped sandbox; one sandbox in a sandbox group, same size, created, stopped and deleted by you; the platform keeps memory and disk, snapshots, and allowed and denied hosts. Between the lanes, the same container image counts each step twice, in memory and in a file in HOME.">
 
 What the figure shows: the same container image runs in one session of a hosted agent and in one ACA sandbox, both with 1 vCPU and 2 GiB in Sweden Central. All times of results 1 to 3 are taken by a client sandbox in the same region, so they hold the service and the network inside the region, not a long line from your desk. The kills, stops and waits of result 4 and the operations of result 5 are sent from a PC. It is an original explanatory diagram.
 
-Four things to know before you start: ACA Sandboxes is generally available, but its Python SDK 1.0.0b3 and data-plane API version 2026-09-01-preview are still previews; on hosted agents, running a command, opening a port and starting a stopped session are [preview operations](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute) that need a request header; the program calls no model, so model time is in none of the numbers; and each number comes from one region, one size and two days.
-
 ## Results
 
-| What you compare | Foundry hosted agent | ACA sandbox | Which is better | Evidence |
-|---|---|---|---|---|
-| New instance until its first answer | 1.96 s | 1.74 s | ACA, by about 0.2 s | ACA faster in 20 of 20 rounds, in the second run in 20 of 20 |
-| A request to a stopped instance until its answer | 1.99 s, memory lost, file kept | 0.40 s, memory and file kept | ACA | ACA faster in 19 of 20 rounds, in the second run in 19 of 20; in each run one ACA answer took about 5.5 s |
-| A command on a running instance (`echo`) | 309 ms | 39 ms | ACA | ACA faster in 50 of 50 rounds, in the second run in 50 of 50 |
-| A request to the running program, Entra ID token checked on both | 112 ms | 9 ms | ACA | ACA faster in 50 of 50 rounds, in the second run in 50 of 50 |
-| 50 new instances at the same moment, until the last one answers | 5.09 to 7.48 s; 11 to 19 of the 50 were first refused with HTTP 429 | 4.22 to 11.85 s; none refused | no clear winner in time; ACA needs no second attempt | both runs: 6 rounds on the hosted agent, 9 on ACA; the refusals follow the documented limit |
-| The application is killed during a job | the job goes on by itself in a new process after 54 to 68 s | the application stays down unless you set a restart policy, which only the REST API takes | hosted agent | the job came back after 4 of 4 kills on the hosted agent and after 0 of 3 on ACA |
-| Nobody calls for longer than the idle time during a job | all 240 steps done | suspended in the middle; goes on after the next call | hosted agent | 2 of 2 jobs per side |
-| Stop, start, run commands and open ports on one instance | partly SDK and command line, partly only preview REST | portal, SDK, command line and REST | ACA | every operation called |
-| Versions, switching an agent off, a trace of every call | built in | not offered; one sandbox can be disabled over REST | hosted agent | every operation called |
+Five questions and answers, in the order of the work:
 
-Five results, in the order of the work:
+| No. | Question | Answer | Test dates and full data |
+|---|---|---|---|
+| 1 | How long does a new instance take to give its first answer, how fast does a stopped one come back, and what does it still know? | [A stopped sandbox answers after 0.40 s and still has its memory; a stopped session needs 1.99 s and starts from its files](#result-1-a-stopped-sandbox-answers-after-040-s-with-its-memory-a-stopped-session-after-199-s-without-it). New instances are close: 1.74 s and 1.96 s, or 0.45 s and 0.73 s from a memory snapshot | 2026-12-22 and 2026-12-23: [every timed action](docs/RESULTS.md#every-timed-action) |
+| 2 | How long do a command, a request and a file transfer take on a running instance? | [A command takes 39 ms on a sandbox and 309 ms on a session](#result-2-a-command-takes-39-ms-on-a-sandbox-and-309-ms-on-a-session). A request to the program takes 9 ms and 112 ms, a download of 45 MB 654 ms and 2,139 ms | the same: [every timed action](docs/RESULTS.md#every-timed-action) |
+| 3 | What happens when 50 instances are started at the same moment? | [Of 50 sessions, 11 to 19 are first refused](#result-3-of-50-sessions-requested-at-once-11-to-19-are-first-refused-neither-side-is-faster-overall), because a Foundry project takes 30 such requests per second; with a second attempt all 50 answered after 5.1 to 7.5 s. ACA refused none, but its rounds took 4.2 to 11.9 s, because single sandboxes were late | the same: [many new instances at once](docs/RESULTS.md#many-new-instances-at-once) |
+| 4 | What happens to a running job when the application dies, the instance is stopped, or nobody calls for longer than the idle time? | [A hosted agent finishes it](#result-4-a-hosted-agent-finishes-a-job-that-was-killed-stopped-or-left-alone), if the job is written as a resilient task. A sandbox keeps a stopped job exactly as it was, but does not restart a dead application by itself | the same: [a job and its interruptions](docs/RESULTS.md#a-job-and-its-interruptions) |
+| 5 | Which everyday operations can you do on one instance, and from where: portal, Python SDK, command line or only REST? | [A sandbox is run from the portal, the SDK or the command line; on a session, start, ports and idle time are REST only](#result-5-a-sandbox-is-run-from-the-portal-the-sdk-or-the-command-line-on-a-session-start-ports-and-idle-time-are-rest-only). The hosted agent gives you versions and traces instead | the same: [every way in and its operations](docs/RESULTS.md#every-way-in-and-its-operations) |
 
-1. [A stopped sandbox answers after 0.40 s and still has its memory; a stopped session needs 1.99 s and starts from its files](#result-1-a-stopped-sandbox-answers-after-040-s-with-its-memory-a-stopped-session-after-199-s-without-it). New instances are close: 1.74 s and 1.96 s, or 0.45 s and 0.73 s from a memory snapshot.
-2. [A command takes 39 ms on a sandbox and 309 ms on a session](#result-2-a-command-takes-39-ms-on-a-sandbox-and-309-ms-on-a-session). A request to the program takes 9 ms and 112 ms.
-3. [Of 50 sessions requested at once, 11 to 19 are first refused](#result-3-of-50-sessions-requested-at-once-11-to-19-are-first-refused-neither-side-is-faster-overall), because a Foundry project takes 30 such requests per second; with a second attempt all 50 answered after 5.1 to 7.5 s. ACA refused none, but its rounds took 4.2 to 11.9 s, because single sandboxes were late.
-4. [A hosted agent finishes a job that was killed, stopped or left alone](#result-4-a-hosted-agent-finishes-a-job-that-was-killed-stopped-or-left-alone), if the job is written as a resilient task. A sandbox keeps a stopped job exactly as it was, but does not restart a dead application by itself.
-5. [A sandbox is run from the portal, the SDK or the command line; on a session, start, ports and idle time are REST only](#result-5-a-sandbox-is-run-from-the-portal-the-sdk-or-the-command-line-on-a-session-start-ports-and-idle-time-are-rest-only). The hosted agent gives you versions and traces instead.
+Where they come from: the first run on 22 and 23 December 2026 in Sweden Central, recorded in [`results/raw/`](results/raw/) and summarized in [`results/summary.json`](results/summary.json), and a second run on 23 December with the scripts of this repository in a new resource group. Unless a sentence names the second run, a number is from the first. Dates are China time (UTC+8); the records carry UTC.
 
-Where they come from: the first run on 22 and 23 December 2026 in Sweden Central, recorded in [`results/raw/`](results/raw/) and summarized in [`results/summary.json`](results/summary.json), and a second run on 23 December with the scripts of this repository in a new resource group. Unless a sentence names the second run, a number is from the first. Dates are China time (UTC+8); the records carry UTC. Every measured value with its minimum and maximum, the list of all operations that were called and the behaviour that differs from the documentation are in [`docs/RESULTS.md`](docs/RESULTS.md); the offline tests and how to rebuild the numbers are in [`docs/TESTING.md`](docs/TESTING.md). Microsoft's limits, prices and quotations are kept in [`results/official_facts.json`](results/official_facts.json), and the source of every picture is in [`images/SOURCES.json`](images/SOURCES.json) and [`NOTICE.md`](NOTICE.md). Two sibling projects measured each service on its own, in other settings: [ACA Sandboxes in East Asia](../ACA-Sandboxes-Performance/) and [the cold start of hosted agents](../Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/).
+Every measured value with its minimum and maximum, the list of all operations that were called and the behaviour that differs from the documentation are in [`docs/RESULTS.md`](docs/RESULTS.md); the offline tests and how to rebuild the numbers are in [`docs/TESTING.md`](docs/TESTING.md). Microsoft's limits, prices and quotations are kept in [`results/official_facts.json`](results/official_facts.json), and the source of every picture is in [`images/SOURCES.json`](images/SOURCES.json) and [`NOTICE.md`](NOTICE.md). Two sibling projects measured each service on its own, in other settings: [ACA Sandboxes in East Asia](../ACA-Sandboxes-Performance/) and [the cold start of hosted agents](../Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/).
 
 ### Result 1: a stopped sandbox answers after 0.40 s with its memory, a stopped session after 1.99 s without it
 
 <img src="images/speed-en.png" width="900" alt="Two bar charts, hosted agent in purple and ACA sandbox in blue, median with minimum and maximum in brackets. Left, seconds: new until the first answer 1.96 and 1.74; new from a memory snapshot 0.73 and 0.45; stopped, a request wakes it 1.99 and 0.40; stop 1.30 and 3.13; delete 1.30 and 1.35. Right, milliseconds: run a command 309 and 39; request with Entra token checked 112 and 9; upload 45 MB 1,131 and 781; download 45 MB 2,139 and 654.">
 
 Medians of the first run, with the minimum and maximum in brackets. Left, results in seconds for this section; right, results in milliseconds for [result 2](#result-2-a-command-takes-39-ms-on-a-sandbox-and-309-ms-on-a-session). An original chart, drawn from [`results/raw/speed.jsonl`](results/raw/speed.jsonl).
-
-**Question.** How long does a new instance take to give its first answer, how fast does a stopped one come back, and what does it still know?
 
 **Input.** 20 rounds per side, one instance at a time; the two sides take turns, and the one that goes first alternates. A round sends a request to an instance that does not exist yet, stops it, sends a request to the stopped instance, stops it again, starts it through the API, sends a request and deletes it ([`life_hosted` and `life_aca`](scripts/perf.py)). The request is `POST /invocations` with the body `{"note": "perf"}`, and the program answers with its two counters.
 
@@ -99,13 +78,13 @@ hosted agent   {"steps_in_memory": 1, "steps_on_disk": 2}     a new process: mem
 ACA sandbox    {"steps_in_memory": 2, "steps_on_disk": 2}     the same process goes on
 ```
 
-**What it means.** Stopping a hosted agent session ends the program. The next request starts it again with the files in `$HOME`, so an agent has to read its state from a file or from the state store. A session that is suspended because nobody calls behaves the same way, and a sandbox that is suspended keeps its memory (checked once per side). An ACA sandbox takes a [snapshot of memory and disk](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview#lifecycle-states) when it stops in its default mode; that makes the stop slower, 3.13 s against 1.30 s, and the return faster. The "memory snapshot" of a hosted agent is something else: a setting of the agent version that restores the program's state right after start-up, which brings a new session down to 0.73 s but [does not keep what a session did](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute#interpret-compute-state-and-capabilities).
+**What it means.** Stopping a hosted agent session ends the program. The next request starts it again with the files in `$HOME`, so an agent has to read its state from a file or from the state store. A session that is suspended because nobody calls behaves the same way, and a sandbox that is suspended keeps its memory (checked once per side). An ACA sandbox takes a [snapshot of memory and disk](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview#lifecycle-states) when it stops in its default mode; that makes the stop slower, 3.13 s against 1.30 s, and the return faster.
+
+The "memory snapshot" of a hosted agent is something else: a setting of the agent version that restores the program's state right after start-up, which brings a new session down to 0.73 s but [does not keep what a session did](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute#interpret-compute-state-and-capabilities).
 
 **Limits.** An ACA wake is not always fast: 14 of 20 were answered within 0.5 s, 5 took 0.6 to 1.6 s, and one took 5.49 s. The second run gave the same order: 1.72 s against 1.95 s for a new instance and 0.43 s against 1.99 s for a wake, and again one of 20 ACA wakes took 5.52 s. The program is small; an agent that loads a large framework starts more slowly on both sides, and only the ACA wake skips that start.
 
 ### Result 2: a command takes 39 ms on a sandbox and 309 ms on a session
-
-**Question.** How long do a command, a request and a file transfer take on a running instance?
 
 **Input.** One running instance per side. The command is `echo ok`, sent 50 times to each side in turns. The request is the one of result 1, sent 50 times; both sides check a Microsoft Entra ID token on every request, the hosted agent at its endpoint and the sandbox at a port that lets in one identity. Files of 1, 10 and 45 MB of random bytes go up and come back 6 times each ([`running`](scripts/perf.py)).
 
@@ -124,11 +103,11 @@ ACA sandbox    {"steps_in_memory": 2, "steps_on_disk": 2}     the same process g
 
 **What it means.** ACA was faster in every single pair of the first run. The hosted agent reports where its time goes: in the 50 requests the platform needed 85 ms before the container saw the request, and the container 10 ms (medians of the response headers `x-ms-debug-latency-*`). This matters most for agents that run many short commands, such as coding agents: 100 commands one after the other add up to 31 s on a session and 4 s on a sandbox, calculated from the medians. For a chat agent that waits seconds for a model, 0.1 s more per request is hardly visible.
 
-**Limits.** Inside the instance the hosted agent was the faster one: a Python loop did 14.0 million rounds per second there and 11.2 million in a sandbox with the same processor, a Xeon Platinum 8573C. That comparison rests on three sessions and one sandbox; two more sandboxes had an older processor. The table is in [`docs/RESULTS.md`](docs/RESULTS.md#inside-one-instance). In the second run ACA was again faster in every pair: 38 ms against 300 ms for a command, 7 ms against 117 ms for a request, 0.96 s against 2.60 s for a download of 45 MB. Only the short form of the script, with 2 uploads of 45 MB per side, once showed the opposite: 1.62 s on ACA, 1.03 s on the hosted agent.
+**Limits.** Inside the instance the hosted agent was the faster one: a Python loop did 14.0 million rounds per second there and 11.2 million in a sandbox with the same processor, a Xeon Platinum 8573C. That comparison rests on three sessions and one sandbox; two more sandboxes had an older processor. The table is in [`docs/RESULTS.md`](docs/RESULTS.md#inside-one-instance).
+
+In the second run ACA was again faster in every pair: 38 ms against 300 ms for a command, 7 ms against 117 ms for a request, 0.96 s against 2.60 s for a download of 45 MB. Only the short form of the script, with 2 uploads of 45 MB per side, once showed the opposite: 1.62 s on ACA, 1.03 s on the hosted agent.
 
 ### Result 3: of 50 sessions requested at once, 11 to 19 are first refused; neither side is faster overall
-
-**Question.** What happens when 50 instances are started at the same moment?
 
 **Input.** 10 or 50 threads each create one new instance and send it the request of result 1; the clock stops when the last one has answered ([`burst`](scripts/perf.py)). When a session is refused with HTTP 429, the client waits 1 s, as the answer asks, and tries again.
 
@@ -161,8 +140,6 @@ A round lasts as long as its slowest instance, the dot on the far right, and tha
 **Limits.** 50 was the largest number on both sides. The sibling project started [1,000 ACA sandboxes in one group](../ACA-Sandboxes-Performance/#result-4-1000-sandboxes-in-one-group-in-2968-s-set-by-the-request-pace) in East Asia.
 
 ### Result 4: a hosted agent finishes a job that was killed, stopped or left alone
-
-**Question.** What happens to a running job when the application dies, the instance is stopped, or nobody calls for longer than the idle time?
 
 **Input.** A job takes one step per second. On the hosted agent it is a [resilient task](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience) of the agent server library that writes its progress to the Foundry state store after every step. The essential lines of [`worker_job/main.py`](worker_job/main.py):
 
@@ -216,8 +193,6 @@ With the health check, a program that was frozen and not dead was replaced too, 
 **Limits.** The longest job took 4 minutes. The restart policy was tested with two kills and two freezes. The second run confirmed every row: new processes after 54 and 58 s, all 240 steps on the hosted agent, and a sandbox suspended after step 144.
 
 ### Result 5: a sandbox is run from the portal, the SDK or the command line; on a session, start, ports and idle time are REST only
-
-**Question.** Which everyday operations can you do on one instance, and from where?
 
 **Input.** Every operation that the two portals, the two Python SDKs, the two command lines and the REST APIs offer for an instance was called on objects made for this test, and the effect was read back: a stopped instance had to report that it is stopped, a denied host had to answer HTTP 403. [`operations.py`](scripts/operations.py) repeats the central ones.
 
@@ -289,9 +264,33 @@ What only the hosted agent has, 22 December: a trace of every call with status, 
 | Job and interruptions (step 5) | PC; up to 12 instances at the same time | 5 minutes 56 seconds | below 0.10 USD |
 | Offline tests (step 1) | PC, Windows 11, Python 3.13.17 | 1.7 s for the tests, 105 s for the virtual environment and the packages | no Azure charge |
 
-Where these come from: the times are from 23 December, from the start to the end of each script; the set-up and the tests were timed in the check of the steps, everything else in the second run ([`stages.json`](results/raw/stages.json)). A running instance with 1 vCPU and 2 GiB lists at 0.1353 USD per hour as a hosted agent session and at 0.108 USD per hour as an ACA sandbox ([Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices) and [Container Apps pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/), read on 23 December); the costs of steps 3 to 5 are upper estimates from these prices. For comparison, Azure Cost Management shows 2.20 USD for the resource group of the first run on 22 December (UTC): 1.07 USD for hosted agent compute, 0.97 USD for sandboxes, 0.08 USD for the registry with image builds and 0.08 USD for logs. That day also held all function checks of result 5.
+Where these come from: the times are from 23 December, from the start to the end of each script; the set-up and the tests were timed in the check of the steps, everything else in the second run ([`stages.json`](results/raw/stages.json)). A running instance with 1 vCPU and 2 GiB lists at 0.1353 USD per hour as a hosted agent session and at 0.108 USD per hour as an ACA sandbox ([Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices) and [Container Apps pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/), read on 23 December); the costs of steps 3 to 5 are upper estimates from these prices.
+
+For comparison, Azure Cost Management shows 2.20 USD for the resource group of the first run on 22 December (UTC): 1.07 USD for hosted agent compute, 0.97 USD for sandboxes, 0.08 USD for the registry with image builds and 0.08 USD for logs. That day also held all function checks of result 5.
 
 ## Choice, Limits and Prices
+
+### Side by side
+
+Both sides run the same kind of sandbox. What differs is which operations each service hands to you, and what it does for you.
+
+<img src="images/official-ignite-brk448-s09.png" width="900" alt="Slide 9 of the public deck of Microsoft Ignite 2026 session BRK448, titled Azure Container Apps Sandboxes. Upper half: Trusted by, with the logos of six organizations. Lower half: Foundation Layer across, followed by five names: Microsoft Foundry Agent Service, Microsoft Copilot Studio, GitHub Copilot experiences, Azure SRE Agent, Azure Container Apps Express.">
+
+Source: slide 9 of the public deck of the Microsoft Ignite 2026 session [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448), unchanged. See the lower half: Azure Container Apps (ACA) Sandboxes is the foundation layer across Microsoft Foundry Agent Service and four other products. The hosted agent API says so too: reading a session's compute returned `"provider": "aca_sandboxes"` on 23 December 2026. (The organizations in the upper half are Microsoft's references and had no part in this test.)
+
+| What you compare | Foundry hosted agent | ACA sandbox | Which is better | Evidence |
+|---|---|---|---|---|
+| New instance until its first answer | 1.96 s | 1.74 s | ACA, by about 0.2 s | ACA faster in 20 of 20 rounds, in the second run in 20 of 20 |
+| A request to a stopped instance until its answer | 1.99 s, memory lost, file kept | 0.40 s, memory and file kept | ACA | ACA faster in 19 of 20 rounds, in the second run in 19 of 20; in each run one ACA answer took about 5.5 s |
+| A command on a running instance (`echo`) | 309 ms | 39 ms | ACA | ACA faster in 50 of 50 rounds, in the second run in 50 of 50 |
+| A request to the running program, Entra ID token checked on both | 112 ms | 9 ms | ACA | ACA faster in 50 of 50 rounds, in the second run in 50 of 50 |
+| 50 new instances at the same moment, until the last one answers | 5.09 to 7.48 s; 11 to 19 of the 50 were first refused with HTTP 429 | 4.22 to 11.85 s; none refused | no clear winner in time; ACA needs no second attempt | both runs: 6 rounds on the hosted agent, 9 on ACA; the refusals follow the documented limit |
+| The application is killed during a job | the job goes on by itself in a new process after 54 to 68 s | the application stays down unless you set a restart policy, which only the REST API takes | hosted agent | the job came back after 4 of 4 kills on the hosted agent and after 0 of 3 on ACA |
+| Nobody calls for longer than the idle time during a job | all 240 steps done | suspended in the middle; goes on after the next call | hosted agent | 2 of 2 jobs per side |
+| Stop, start, run commands and open ports on one instance | partly SDK and command line, partly only preview REST | portal, SDK, command line and REST | ACA | every operation called |
+| Versions, switching an agent off, a trace of every call | built in | not offered; one sandbox can be disabled over REST | hosted agent | every operation called |
+
+### Which one fits which case
 
 | Your case | Take | Why, from the results |
 |---|---|---|
@@ -302,6 +301,12 @@ Where these come from: the times are from 23 December, from the start to the end
 | A deployment in Hong Kong (East Asia), Mexico Central, North Europe or West US 2 | ACA Sandboxes | hosted agents are not listed there |
 
 Both can work together: Microsoft describes a pattern in which the agent runs in one place and [its commands run in ACA sandboxes](https://techcommunity.microsoft.com/t5/core-infrastructure-and-security/isolating-ai-agent-code-execution-with-azure-container-apps/ba-p/4580819), and [Copilot-Harness-LangGraph-ACA-Sandbox](../Copilot-Harness-LangGraph-ACA-Sandbox/) in this repository is a deployable example.
+
+### Limits, prices and regions
+
+<img src="images/official-ignite-brk448-s08.png" width="900" alt="Slide 8 of the public deck of Microsoft Ignite 2026 session BRK448, titled Azure Container Apps Sandboxes, Generally Available. Three columns: Secure microVMs, hardware-isolated, networking, identity; Short-lived and long running agentic workloads with context preserved; Run ultrafast bursty executions with no idle compute cost.">
+
+Source: slide 8 of the same deck, unchanged. ACA Sandboxes is generally available, and the product group names three properties: hardware-isolated microVMs, context that is preserved, and no compute cost while idle. What "context preserved" means after a stop, a crash and an idle period, on this service and on hosted agents, is measured in [Result 1](#result-1-a-stopped-sandbox-answers-after-040-s-with-its-memory-a-stopped-session-after-199-s-without-it) and [Result 4](#result-4-a-hosted-agent-finishes-a-job-that-was-killed-stopped-or-left-alone).
 
 | What Microsoft documents | Hosted agent | ACA Sandboxes |
 |---|---|---|

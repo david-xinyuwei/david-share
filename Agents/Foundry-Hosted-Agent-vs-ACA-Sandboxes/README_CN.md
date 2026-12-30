@@ -12,73 +12,52 @@
 
 为了让每个用户都用上互相隔离的一份 agent，团队有两种做法：交给 Foundry，作为 [hosted agent](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#hosted-agents) 运行；或者放进自己管理的 [Azure Container Apps（ACA）Sandboxes](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)。我们把同一个装进容器的小程序原样放到两边，2026 年 12 月 22 日到 23 日在瑞典中部（Sweden Central）比了三件事：启动和应答有多快，停止或崩溃之后还剩什么，团队自己能操作什么。
 
-两边底下的沙箱是同一种，差别在谁来管。hosted agent 的沙箱里，代码归你，[端点、身份、扩缩和会话状态](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)归平台；ACA Sandboxes 自带挂起和恢复，创建、停止、恢复、删除都由你来做。小程序每走一步记两处，内存里加 1，`$HOME` 的文件里加一行，所以每次停止、崩溃或克隆之后，看它的回答就知道保留了什么。
-
-下面四张图都来自 Microsoft，内容没有改动：Microsoft Ignite 2026 场次 [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 公开演示文稿里的两页，Microsoft Learn 的架构图，以及 ACA Sandboxes 文档里的结构图。
-
-<img src="images/official-ignite-brk448-s09.png" width="900" alt="Microsoft Ignite 2026 场次 BRK448 公开演示文稿第 9 页，标题 Azure Container Apps Sandboxes（英文）。上半部分是 Trusted by，有六家机构的标志；下半部分是 Foundation Layer across，后面是五个产品名：Microsoft Foundry Agent Service、Microsoft Copilot Studio、GitHub Copilot experiences、Azure SRE Agent、Azure Container Apps Express。">
-
-[BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 第 9 页下半部分：Azure Container Apps（ACA）Sandboxes 是 Microsoft Foundry Agent Service 和另外四个产品共用的底层。（上半部分的机构是 Microsoft 列出的客户，和这次测试无关。）所以这次对比的两边，底下是同一种沙箱。hosted agent 的接口也这样写：2026 年 12 月 23 日读取一个会话的 compute，返回 `"provider": "aca_sandboxes"`。不同的是，每项服务把哪些操作交给你，又替你做了哪些事。
-
-<img src="images/official-ignite-brk448-s08.png" width="900" alt="Microsoft Ignite 2026 场次 BRK448 公开演示文稿第 8 页，标题 Azure Container Apps Sandboxes, Generally Available（英文）。三栏：安全的 microVM，硬件隔离、网络、身份；短时和长时运行的 agent 负载，保留上下文；极快的突发执行，空闲时没有计算费用。">
-
-[BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 第 8 页：ACA Sandboxes 已正式发布，产品组列出三个特点：硬件隔离的 microVM、保留上下文、空闲时不收计算费用。下面的结果 1 和结果 4 会检验“保留上下文”到底指什么：停止之后、崩溃之后、长时间没人访问之后，两边各留下了什么。
+两边底下的沙箱是[同一种](#两边逐项对比)，差别在谁来管。hosted agent 的沙箱里，代码归你，[端点、身份、扩缩和会话状态](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)归平台；ACA Sandboxes 自带挂起和恢复，创建、停止、恢复、删除都由你来做。小程序每走一步记两处，内存里加 1，`$HOME` 的文件里加一行，所以每次停止、崩溃或克隆之后，看它的回答就知道保留了什么。
 
 <img src="images/official-learn-hosted-agent-architecture.png" width="700" alt="Microsoft Learn 的 hosted agent 架构图（英文）。客户端通过 Responses、Invocations、Invocations (WebSocket) 或 Activity 协议访问专用的 agent endpoint，用 Microsoft Entra ID 认证。Agent Service 保存容器镜像、agent 版本、agent 身份和对话，并为每个会话启动一个 VM 隔离的沙箱，沙箱在 active、idle、resumed 三种状态之间变化。沙箱可以调用模型、Toolbox 的 MCP 端点和你自己的 Azure 服务。">
 
-Microsoft Learn《[Hosted agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)》的 How it works 一节，2026 年 12 月 23 日的页面：每个请求先经过 agent endpoint，由它校验 Entra ID 令牌；每个会话有自己的 VM 隔离沙箱。沙箱外面的版本、agent 身份和会话状态都由平台管理。
+来源：Microsoft Learn《[Hosted agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents#how-it-works)》的架构图，2026 年 12 月 23 日的页面，外面加了一圈细灰框。每个请求先经过 agent endpoint，由它校验 Entra ID 令牌；每个会话有自己的 VM 隔离沙箱。沙箱外面的版本、agent 身份和会话状态都由平台管理。
 
 <img src="images/official-aca-docs-anatomy.png" width="900" alt="Azure Container Apps Sandboxes 文档中的 Anatomy of a sandbox 图（英文）。Portal、ACA CLI 和 SDK 通过控制面和数据面访问一个 sandbox group。group 里的沙箱处于 Running 或 Stopped，例如带入口端口的 Web 应用、保留内存的 agent 工作区。共享资源包括磁盘镜像、带内存和磁盘的沙箱快照、数据卷、密钥、身份。入口代理把端口路由到一个沙箱，并能按请求唤醒它；出口代理对每个沙箱执行各自的策略。">
 
-[Azure Container Apps Sandboxes 文档](https://sandboxes.azure.com/docs/sandboxes/)的 Anatomy of a sandbox 图，2026 年 12 月 23 日的页面：group 里的每个沙箱，都可以从门户、`aca` 命令行或 SDK 访问。左边的代理给某个沙箱开端口，也能把它唤醒；右边的代理按沙箱执行出网规则；快照保存内存和磁盘。Microsoft Learn 的 [ACA Sandboxes 概述](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)讲的是同样的内容。
+来源：[Azure Container Apps Sandboxes 文档](https://sandboxes.azure.com/docs/sandboxes/)的 Anatomy of a sandbox 图，2026 年 12 月 23 日的页面，外面加了一圈细灰框。group 里的每个沙箱，都可以从门户、`aca` 命令行或 SDK 访问。左边的代理给某个沙箱开端口，也能把它唤醒；右边的代理按沙箱执行出网规则；快照保存内存和磁盘。Microsoft Learn 的 [ACA Sandboxes 概述](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview)讲的是同样的部件。
 
-测试回答五个问题：
+速度和中断测试在两边各跑了两次：每边 20 轮启动、停止和唤醒，50 次命令和请求，最多同时启动 50 个实例；任务运行中杀进程、停实例、放着不访问。针对单个实例的操作，又在门户、SDK、命令行和 REST 里逐个调用了一遍。
 
-1. 新实例多久给出第一次应答？停掉的实例多久能回来？它还记得什么？
-2. 在运行中的实例上，执行一条命令、发一个请求、传一个文件各要多久？
-3. 同一时刻启动 50 个实例会怎样？
-4. 任务跑到一半，应用崩溃了、实例被停了，或者超过空闲时限没人访问，任务会怎样？
-5. 对单个实例，日常操作有哪些能做？从哪里做：门户、Python SDK、命令行，还是只能调 REST？
+五个问题和答案在[实现效果](#实现效果)开头的表里；两边逐项对比、什么情况选哪个，以及限制、价格和区域，在[选型、限制和价格](#选型限制和价格)；想在自己的订阅里再测一遍，按[操作步骤](#操作步骤)做。
 
-答案在[实现效果](#实现效果)。什么情况选哪个，以及限制、价格和区域，在[选型、限制和价格](#选型限制和价格)。想在自己的订阅里再测一遍，按[操作步骤](#操作步骤)做。
+开始之前要知道四点：
+
+1. ACA Sandboxes 已正式发布，但它的 Python SDK 1.0.0b3 和数据面 API 版本 2026-09-01-preview 还是预览。
+2. hosted agent 这边，执行命令、开端口、启动已停止的会话都是[预览操作](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute)，调用时要带一个请求头。
+3. 测试程序不调用模型，所有数字都不含模型时间。
+4. 每个数字都来自一个区域、一种规格和这两天。
 
 <img src="images/test-setup-zh.png" width="900" alt="测试环境，都在 Azure 区域 Sweden Central。左侧是调用和计时的一方：同区域的客户端沙箱运行 perf.py，调用发出前开始计时，收完整个应答时停止；你的电脑运行 lifecycle.py 和 operations.py，负责杀掉应用、停止、启动、等待、读取。上面一排是 Microsoft Foundry 的 hosted agent：agent endpoint 校验 Entra 令牌、选定版本、找到会话；每个会话一个沙箱，1 vCPU、2 GiB，provider 是 aca_sandboxes；平台保存 HOME 里的文件、状态存储里的任务进度和每次调用的追踪记录。下面一排是 Azure Container Apps Sandboxes：8088 端口校验 Entra 令牌或调用方地址，并唤醒已停止的沙箱；sandbox group 里的一个沙箱，规格相同，由你创建、停止、删除；平台保存内存和磁盘、快照、放行和拦截的主机。两排之间是同一个容器镜像，每走一步记两处：内存和 HOME 里的文件。">
 
 图里画的是：同一个容器镜像，一边在 hosted agent 的一个会话里运行，一边在一个 ACA 沙箱里运行，都在 Sweden Central，都是 1 vCPU、2 GiB。结果 1 到结果 3 的时间都由同区域的客户端沙箱测得，所以包含的是服务本身和区域内网络，不含从办公室到 Azure 的长途网络。结果 4 的杀进程、停止和等待，以及结果 5 的各项操作，从一台电脑发出。这是原创说明图。
 
-开始前要知道四件事：ACA Sandboxes 已正式发布，但它的 Python SDK 1.0.0b3 和数据面 API 版本 2026-09-01-preview 还是预览；hosted agent 这边，执行命令、开端口、启动已停止的会话都是[预览操作](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute)，调用时要带一个请求头；测试程序不调用模型，所有数字都不含模型时间；每个数字都来自一个区域、一种规格和这两天。
-
 ## 实现效果
 
-| 对比项 | Foundry hosted agent | ACA Sandbox | 哪个更好 | 依据 |
-|---|---|---|---|---|
-| 新实例，到第一次应答 | 1.96 秒 | 1.74 秒 | ACA，快约 0.2 秒 | ACA 更快的轮数：第一次 20/20，第二次 20/20 |
-| 给已停止的实例发一个请求，到应答 | 1.99 秒，内存清零，文件还在 | 0.40 秒，内存和文件都在 | ACA | ACA 更快的轮数：第一次 19/20，第二次 19/20；两次运行里，ACA 各有一次用了约 5.5 秒 |
-| 在运行中的实例上执行一条命令（`echo`） | 309 毫秒 | 39 毫秒 | ACA | ACA 更快的轮数：第一次 50/50，第二次 50/50 |
-| 给运行中的程序发一个请求，两边都校验 Entra ID 令牌 | 112 毫秒 | 9 毫秒 | ACA | ACA 更快的轮数：第一次 50/50，第二次 50/50 |
-| 同一时刻新建 50 个实例，到最后一个应答 | 5.09 到 7.48 秒；50 个里有 11 到 19 个先收到 HTTP 429 | 4.22 到 11.85 秒；没有被拒绝的 | 时间上分不出高下；ACA 不需要重发 | 两次运行合计：hosted agent 6 轮，ACA 9 轮；被拒绝的原因与官方限制一致 |
-| 任务运行中，应用被杀掉 | 54 到 68 秒后换上新进程，任务自己接着做 | 应用一直起不来，除非设置重启策略，而这项设置只有 REST 接口支持 | hosted agent | hosted agent 杀了 4 次，恢复 4 次；ACA 杀了 3 次，恢复 0 次 |
-| 任务运行中，超过空闲时限没人访问 | 240 步全部做完 | 中途被挂起，下次访问后接着做 | hosted agent | 每边 2 个任务，2 个都是这样 |
-| 对单个实例停止、启动、执行命令、开端口 | 一部分有 SDK 和命令行，一部分只有预览版 REST | 门户、SDK、命令行、REST 都能做 | ACA | 每项操作都调用过 |
-| 版本、停用 agent、每次调用的追踪 | 自带 | 没有；单个沙箱可以用 REST 停用 | hosted agent | 每项操作都调用过 |
+五个问题和答案，按测试的先后排列：
 
-五个结果，按测试的先后排列：
+| 序号 | 问题 | 答案 | 测试日期和完整数据 |
+|---|---|---|---|
+| 1 | 新实例多久给出第一次应答？停掉的实例多久能回来？它还记得什么？ | [停掉的沙箱 0.40 秒后应答，内存还在；停掉的会话要 1.99 秒，只剩文件](#结果-1停掉的沙箱-040-秒后应答内存还在停掉的会话要-199-秒只剩文件)。新建实例差不多：1.74 秒和 1.96 秒，从内存快照新建是 0.45 秒和 0.73 秒 | 2026-12-22 和 2026-12-23：[每项计时动作](docs/RESULTS_CN.md#每项计时动作) |
+| 2 | 在运行中的实例上，执行一条命令、发一个请求、传一个文件各要多久？ | [一条命令，沙箱 39 毫秒，会话 309 毫秒](#结果-2一条命令沙箱-39-毫秒会话-309-毫秒)。给程序发一个请求，9 毫秒和 112 毫秒；下载 45 MB，654 毫秒和 2,139 毫秒 | 同上：[每项计时动作](docs/RESULTS_CN.md#每项计时动作) |
+| 3 | 同一时刻启动 50 个实例会怎样？ | [50 个会话里有 11 到 19 个先被拒绝](#结果-3同时要-50-个会话有-11-到-19-个先被拒绝总时间两边分不出高下)，因为一个 Foundry 项目每秒只接 30 个这类请求；被拒的再发一次，5.1 到 7.5 秒后 50 个全部应答。ACA 一个都没拒绝，但个别沙箱来得晚，一轮用了 4.2 到 11.9 秒 | 同上：[同一时刻新建很多实例](docs/RESULTS_CN.md#同一时刻新建很多实例) |
+| 4 | 任务跑到一半，应用崩溃了、实例被停了，或者超过空闲时限没人访问，任务会怎样？ | [hosted agent 都能做完](#结果-4任务被杀被停没人管hosted-agent-都能做完)，前提是任务用官方库的 resilient task 来写。沙箱能把停下的任务原样留住，但应用死了不会自己拉起来 | 同上：[任务和它遇到的中断](docs/RESULTS_CN.md#任务和它遇到的中断) |
+| 5 | 对单个实例，日常操作有哪些能做？从哪里做：门户、Python SDK、命令行，还是只能调 REST？ | [沙箱用门户、SDK、命令行都能操作；会话的启动、开端口和空闲时限只有 REST](#结果-5沙箱用门户sdk命令行都能操作会话的启动开端口和空闲时限只有-rest)。hosted agent 换来的是版本和调用追踪 | 同上：[各个入口和操作](docs/RESULTS_CN.md#各个入口和操作) |
 
-1. [停掉的沙箱 0.40 秒后应答，内存还在；停掉的会话要 1.99 秒，只剩文件](#结果-1停掉的沙箱-040-秒后应答内存还在停掉的会话要-199-秒只剩文件)。新建实例差不多：1.74 秒和 1.96 秒，从内存快照新建是 0.45 秒和 0.73 秒。
-2. [一条命令，沙箱 39 毫秒，会话 309 毫秒](#结果-2一条命令沙箱-39-毫秒会话-309-毫秒)。给程序发一个请求，9 毫秒和 112 毫秒。
-3. [同时要 50 个会话，有 11 到 19 个先被拒绝](#结果-3同时要-50-个会话有-11-到-19-个先被拒绝总时间两边分不出高下)，因为一个 Foundry 项目每秒只接 30 个这类请求；被拒的再发一次，5.1 到 7.5 秒后 50 个全部应答。ACA 一个都没拒绝，但个别沙箱来得晚，一轮用了 4.2 到 11.9 秒。
-4. [任务被杀、被停、没人管，hosted agent 都能做完](#结果-4任务被杀被停没人管hosted-agent-都能做完)，前提是任务用官方库的 resilient task 来写。沙箱能把停下的任务原样留住，但应用死了不会自己拉起来。
-5. [沙箱用门户、SDK、命令行都能操作；会话的启动、开端口和空闲时限只有 REST](#结果-5沙箱用门户sdk命令行都能操作会话的启动开端口和空闲时限只有-rest)。hosted agent 换来的是版本和调用追踪。
+数据来源：第一次运行在 2026 年 12 月 22 日到 23 日，Sweden Central，原始记录在 [`results/raw/`](results/raw/)，汇总在 [`results/summary.json`](results/summary.json)；第二次运行在 12 月 23 日，用本仓库的脚本，在一个新建的资源组里完成。没有特别说明的数字都来自第一次运行。日期是北京时间，原始记录里是 UTC 时间。
 
-数据来源：第一次运行在 2026 年 12 月 22 日到 23 日，Sweden Central，原始记录在 [`results/raw/`](results/raw/)，汇总在 [`results/summary.json`](results/summary.json)；第二次运行在 12 月 23 日，用本仓库的脚本，在一个新建的资源组里完成。没有特别说明的数字都来自第一次运行。日期是北京时间，原始记录里是 UTC 时间。每项测量的最小值和最大值、调用过的全部操作，以及和文档不一致的现象，见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；离线测试和怎样重新算出这些数字，见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。引用的 Microsoft 限制、价格和原文在 [`results/official_facts.json`](results/official_facts.json)，每张图的来源在 [`images/SOURCES.json`](images/SOURCES.json) 和 [`NOTICE.md`](NOTICE.md)。另有两个项目在别的条件下单独测过这两项服务：[东亚区域的 ACA Sandboxes](../ACA-Sandboxes-Performance/README_CN.md) 和 [hosted agent 的冷启动](../Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/README_CN.md)。
+每项测量的最小值和最大值、调用过的全部操作，以及和文档不一致的现象，见 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md)；离线测试和怎样重新算出这些数字，见 [`docs/TESTING_CN.md`](docs/TESTING_CN.md)。引用的 Microsoft 限制、价格和原文在 [`results/official_facts.json`](results/official_facts.json)，每张图的来源在 [`images/SOURCES.json`](images/SOURCES.json) 和 [`NOTICE.md`](NOTICE.md)。另有两个项目在别的条件下单独测过这两项服务：[东亚区域的 ACA Sandboxes](../ACA-Sandboxes-Performance/README_CN.md) 和 [hosted agent 的冷启动](../Foundry-Hosted-Agent-Cold-Start-and-Copilot-Harness/README_CN.md)。
 
 ### 结果 1：停掉的沙箱 0.40 秒后应答，内存还在；停掉的会话要 1.99 秒，只剩文件
 
 <img src="images/speed-zh.png" width="900" alt="两组柱状图，紫色是 hosted agent，蓝色是 ACA Sandbox，数字为中位数，括号里是最小值和最大值。左图单位秒：新建到第一次应答 1.96 和 1.74；从内存快照新建 0.73 和 0.45；停止后由一个请求唤醒 1.99 和 0.40；停止 1.30 和 3.13；删除 1.30 和 1.35。右图单位毫秒：执行一条命令 309 和 39；发一个请求并校验 Entra 令牌 112 和 9；上传 45 MB 1,131 和 781；下载 45 MB 2,139 和 654。">
 
 第一次运行的中位数，括号里是最小值和最大值。左图是本节的结果，单位秒；右图是[结果 2](#结果-2一条命令沙箱-39-毫秒会话-309-毫秒)，单位毫秒。原创图表，由 [`results/raw/speed.jsonl`](results/raw/speed.jsonl) 画出。
-
-**问题。** 新实例多久给出第一次应答？停掉的实例多久能回来？它还记得什么？
 
 **输入。** 每边 20 轮，一次只有一个实例，两边轮流，先后顺序每轮交换。一轮的动作是：给一个还不存在的实例发请求，停止它，再给停掉的实例发请求，再停止，用接口启动后发请求，最后删除（[`life_hosted` 和 `life_aca`](scripts/perf.py)）。请求是 `POST /invocations`，正文 `{"note": "perf"}`，程序用两个计数作答。
 
@@ -99,13 +78,13 @@ hosted agent   {"steps_in_memory": 1, "steps_on_disk": 2}     新进程：内存
 ACA sandbox    {"steps_in_memory": 2, "steps_on_disk": 2}     还是原来的进程，接着数
 ```
 
-**说明什么。** 停止 hosted agent 的会话，程序就结束了。下一个请求会重新启动它，`$HOME` 里的文件还在，所以 agent 得从文件或状态存储里把状态读回来。因为没人访问而被挂起的会话也是这样；被挂起的沙箱则保留内存（两边各查过一次）。ACA 沙箱按默认方式停止时，会先[把内存和磁盘存成快照](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview#lifecycle-states)，所以停得慢，3.13 秒对 1.30 秒，回来得快。hosted agent 也有一项叫“内存快照”的功能，但不是一回事：它是 agent 版本的设置，恢复的是程序刚启动好时的状态，能让新会话快到 0.73 秒，但[不保存会话做过的事](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute#interpret-compute-state-and-capabilities)。
+**说明什么。** 停止 hosted agent 的会话，程序就结束了。下一个请求会重新启动它，`$HOME` 里的文件还在，所以 agent 得从文件或状态存储里把状态读回来。因为没人访问而被挂起的会话也是这样；被挂起的沙箱则保留内存（两边各查过一次）。ACA 沙箱按默认方式停止时，会先[把内存和磁盘存成快照](https://learn.microsoft.com/en-us/azure/container-apps/sandboxes-overview#lifecycle-states)，所以停得慢，3.13 秒对 1.30 秒，回来得快。
+
+hosted agent 也有一项叫“内存快照”的功能，但不是一回事：它是 agent 版本的设置，恢复的是程序刚启动好时的状态，能让新会话快到 0.73 秒，但[不保存会话做过的事](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/manage-hosted-agent-compute#interpret-compute-state-and-capabilities)。
 
 **限制。** ACA 唤醒不是每次都快：20 次里，14 次在 0.5 秒内应答，5 次用了 0.6 到 1.6 秒，还有一次 5.49 秒。第二次运行的先后顺序相同：新实例 1.72 秒对 1.95 秒，唤醒 0.43 秒对 1.99 秒；ACA 的 20 次唤醒里，又有一次用了 5.52 秒。测试程序很小；如果 agent 要加载大型框架，两边新建都会更慢，只有 ACA 的唤醒能跳过这段启动。
 
 ### 结果 2：一条命令，沙箱 39 毫秒，会话 309 毫秒
-
-**问题。** 在运行中的实例上，执行一条命令、发一个请求、传一个文件各要多久？
 
 **输入。** 每边一个运行中的实例。命令是 `echo ok`，两边轮流，各 50 次。请求和结果 1 相同，各 50 次；每个请求两边都校验 Microsoft Entra ID 令牌，hosted agent 在端点校验，沙箱在端口校验，只放行一个身份。文件是 1、10、45 MB 的随机数据，每种上传、下载各 6 次（[`running`](scripts/perf.py)）。
 
@@ -124,11 +103,11 @@ ACA sandbox    {"steps_in_memory": 2, "steps_on_disk": 2}     还是原来的进
 
 **说明什么。** 第一次运行里，每一对比较都是 ACA 更快。hosted agent 会报告时间花在哪：这 50 个请求，平台在把请求交给容器之前用了 85 毫秒，容器用了 10 毫秒（响应头 `x-ms-debug-latency-*` 的中位数）。影响最大的是频繁跑短命令的 agent，例如编程助手：按中位数推算，连续 100 条命令，会话要 31 秒，沙箱要 4 秒。如果是聊天 agent，本来就要等模型几秒，每个请求多 0.1 秒几乎看不出来。
 
-**限制。** 在实例里面做运算，反而是 hosted agent 快：同样是 Xeon Platinum 8573C 处理器，一个 Python 循环在会话里每秒 1,400 万次，在沙箱里 1,120 万次。不过这只是三个会话和一个沙箱的对比，另外两个沙箱用的是较旧的 8370C。完整的表在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#单个实例内部的速度)。第二次运行里，每一对比较仍然都是 ACA 更快：一条命令 38 毫秒对 300 毫秒，一个请求 7 毫秒对 117 毫秒，下载 45 MB 是 0.96 秒对 2.60 秒。只有脚本的简版出现过一次相反的情况：每边上传 2 次 45 MB，ACA 1.62 秒，hosted agent 1.03 秒。
+**限制。** 在实例里面做运算，反而是 hosted agent 快：同样是 Xeon Platinum 8573C 处理器，一个 Python 循环在会话里每秒 1,400 万次，在沙箱里 1,120 万次。不过这只是三个会话和一个沙箱的对比，另外两个沙箱用的是较旧的 8370C。完整的表在 [`docs/RESULTS_CN.md`](docs/RESULTS_CN.md#单个实例内部的速度)。
+
+第二次运行里，每一对比较仍然都是 ACA 更快：一条命令 38 毫秒对 300 毫秒，一个请求 7 毫秒对 117 毫秒，下载 45 MB 是 0.96 秒对 2.60 秒。只有脚本的简版出现过一次相反的情况：每边上传 2 次 45 MB，ACA 1.62 秒，hosted agent 1.03 秒。
 
 ### 结果 3：同时要 50 个会话，有 11 到 19 个先被拒绝；总时间两边分不出高下
-
-**问题。** 同一时刻启动 50 个实例会怎样？
 
 **输入。** 10 个或 50 个线程，各新建一个实例并发出结果 1 的请求；最后一个实例应答时停止计时（[`burst`](scripts/perf.py)）。会话被 HTTP 429 拒绝时，客户端按应答的提示等 1 秒再发。
 
@@ -161,8 +140,6 @@ HTTP 429
 **限制。** 两边最多都只测到 50 个。另一个项目在东亚区域测过[一个 group 启动 1,000 个 ACA 沙箱](../ACA-Sandboxes-Performance/README_CN.md#结果-4一个-group-里-1000-个沙箱2968-秒总用时由发请求速度决定)。
 
 ### 结果 4：任务被杀、被停、没人管，hosted agent 都能做完
-
-**问题。** 任务跑到一半，应用崩溃了、实例被停了，或者超过空闲时限没人访问，任务会怎样？
 
 **输入。** 任务每秒走一步。在 hosted agent 上，它是官方 agent server 库的 [resilient task](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/long-running-agent-resilience)（可恢复任务），每走一步就把进度写进 Foundry 的状态存储。[`worker_job/main.py`](worker_job/main.py) 里最关键的几行：
 
@@ -216,8 +193,6 @@ async def count(ctx: TaskContext[dict]) -> dict:
 **限制。** 最长的任务是 4 分钟。重启策略只测了两次杀进程、两次卡住。第二次运行的每一行都和第一次一致：新进程在 54 秒和 58 秒后出现，hosted agent 的 240 步全部做完，沙箱在第 144 步之后被挂起。
 
 ### 结果 5：沙箱用门户、SDK、命令行都能操作；会话的启动、开端口和空闲时限只有 REST
-
-**问题。** 对单个实例，日常操作有哪些能做？从哪里做？
 
 **输入。** 两个门户、两个 Python SDK、两个命令行和 REST 接口里，凡是针对实例的操作，都在专为测试创建的对象上调用一遍，并读回效果：停掉的实例必须报告已停止，被拦截的主机必须返回 HTTP 403。其中主要的操作可以用 [`operations.py`](scripts/operations.py) 重做。
 
@@ -289,9 +264,33 @@ Microsoft Foundry 门户，12 月 23 日：一个 agent 的会话列表，有状
 | 任务和中断（第 5 步） | 电脑；最多同时 12 个实例 | 5 分 56 秒 | 不到 0.10 美元 |
 | 离线测试（第 1 步） | 电脑，Windows 11，Python 3.13.17 | 测试 1.7 秒，虚拟环境和安装依赖 105 秒 | 没有 Azure 费用 |
 
-这些数字的出处：时间都是 12 月 23 日测的，从脚本启动算到结束；准备环境和离线测试的时间来自对操作步骤的检查，其余来自第二次运行（[`stages.json`](results/raw/stages.json)）。1 vCPU、2 GiB 的实例，运行时的目录价：hosted agent 会话每小时 0.1353 美元，ACA 沙箱每小时 0.108 美元（[Azure 零售价接口](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices)和 [Container Apps 价格页](https://azure.microsoft.com/en-us/pricing/details/container-apps/)，12 月 23 日查询）；第 3 到第 5 步的费用是按这两个价格估的上限。作为对照，Azure 成本管理显示，第一次运行所在的资源组 12 月 22 日（UTC）共花了 2.20 美元：hosted agent 计算 1.07 美元，沙箱 0.97 美元，注册表和镜像构建 0.08 美元，日志 0.08 美元。那一天还包含结果 5 的全部功能检查。
+这些数字的出处：时间都是 12 月 23 日测的，从脚本启动算到结束；准备环境和离线测试的时间来自对操作步骤的检查，其余来自第二次运行（[`stages.json`](results/raw/stages.json)）。1 vCPU、2 GiB 的实例，运行时的目录价：hosted agent 会话每小时 0.1353 美元，ACA 沙箱每小时 0.108 美元（[Azure 零售价接口](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices)和 [Container Apps 价格页](https://azure.microsoft.com/en-us/pricing/details/container-apps/)，12 月 23 日查询）；第 3 到第 5 步的费用是按这两个价格估的上限。
+
+作为对照，Azure 成本管理显示，第一次运行所在的资源组 12 月 22 日（UTC）共花了 2.20 美元：hosted agent 计算 1.07 美元，沙箱 0.97 美元，注册表和镜像构建 0.08 美元，日志 0.08 美元。那一天还包含结果 5 的全部功能检查。
 
 ## 选型、限制和价格
+
+### 两边逐项对比
+
+两边底下是同一种沙箱，差别在每项服务把哪些操作交给你、又替你做了哪些事。
+
+<img src="images/official-ignite-brk448-s09.png" width="900" alt="Microsoft Ignite 2026 场次 BRK448 公开演示文稿第 9 页，标题 Azure Container Apps Sandboxes（英文）。上半部分是 Trusted by，有六家机构的标志；下半部分是 Foundation Layer across，后面是五个产品名：Microsoft Foundry Agent Service、Microsoft Copilot Studio、GitHub Copilot experiences、Azure SRE Agent、Azure Container Apps Express。">
+
+来源：Microsoft Ignite 2026 场次 [BRK448](https://ignite.microsoft.com/en-US/sessions/BRK448) 公开演示文稿第 9 页，原样展示。看下半部分：Azure Container Apps（ACA）Sandboxes 是 Microsoft Foundry Agent Service 和另外四个产品共用的底层。hosted agent 的接口也这样写：2026 年 12 月 23 日读取一个会话的 compute，返回 `"provider": "aca_sandboxes"`。（上半部分的机构是 Microsoft 列出的客户，和这次测试无关。）
+
+| 对比项 | Foundry hosted agent | ACA Sandbox | 哪个更好 | 依据 |
+|---|---|---|---|---|
+| 新实例，到第一次应答 | 1.96 秒 | 1.74 秒 | ACA，快约 0.2 秒 | ACA 更快的轮数：第一次 20/20，第二次 20/20 |
+| 给已停止的实例发一个请求，到应答 | 1.99 秒，内存清零，文件还在 | 0.40 秒，内存和文件都在 | ACA | ACA 更快的轮数：第一次 19/20，第二次 19/20；两次运行里，ACA 各有一次用了约 5.5 秒 |
+| 在运行中的实例上执行一条命令（`echo`） | 309 毫秒 | 39 毫秒 | ACA | ACA 更快的轮数：第一次 50/50，第二次 50/50 |
+| 给运行中的程序发一个请求，两边都校验 Entra ID 令牌 | 112 毫秒 | 9 毫秒 | ACA | ACA 更快的轮数：第一次 50/50，第二次 50/50 |
+| 同一时刻新建 50 个实例，到最后一个应答 | 5.09 到 7.48 秒；50 个里有 11 到 19 个先收到 HTTP 429 | 4.22 到 11.85 秒；没有被拒绝的 | 时间上分不出高下；ACA 不需要重发 | 两次运行合计：hosted agent 6 轮，ACA 9 轮；被拒绝的原因与官方限制一致 |
+| 任务运行中，应用被杀掉 | 54 到 68 秒后换上新进程，任务自己接着做 | 应用一直起不来，除非设置重启策略，而这项设置只有 REST 接口支持 | hosted agent | hosted agent 杀了 4 次，恢复 4 次；ACA 杀了 3 次，恢复 0 次 |
+| 任务运行中，超过空闲时限没人访问 | 240 步全部做完 | 中途被挂起，下次访问后接着做 | hosted agent | 每边 2 个任务，2 个都是这样 |
+| 对单个实例停止、启动、执行命令、开端口 | 一部分有 SDK 和命令行，一部分只有预览版 REST | 门户、SDK、命令行、REST 都能做 | ACA | 每项操作都调用过 |
+| 版本、停用 agent、每次调用的追踪 | 自带 | 没有；单个沙箱可以用 REST 停用 | hosted agent | 每项操作都调用过 |
+
+### 什么情况选哪个
 
 | 你的情况 | 选哪个 | 依据 |
 |---|---|---|
@@ -302,6 +301,12 @@ Microsoft Foundry 门户，12 月 23 日：一个 agent 的会话列表，有状
 | 要部署在香港（East Asia）、Mexico Central、North Europe 或 West US 2 | ACA Sandboxes | hosted agent 的区域清单里没有这些区域 |
 
 两者也可以一起用：Microsoft 介绍过一种做法，agent 在一处运行，[它执行的命令放进 ACA 沙箱](https://techcommunity.microsoft.com/t5/core-infrastructure-and-security/isolating-ai-agent-code-execution-with-azure-container-apps/ba-p/4580819)；本仓库的 [Copilot-Harness-LangGraph-ACA-Sandbox](../Copilot-Harness-LangGraph-ACA-Sandbox/README_CN.md) 是可以直接部署的例子。
+
+### 限制、价格和区域
+
+<img src="images/official-ignite-brk448-s08.png" width="900" alt="Microsoft Ignite 2026 场次 BRK448 公开演示文稿第 8 页，标题 Azure Container Apps Sandboxes, Generally Available（英文）。三栏：安全的 microVM，硬件隔离、网络、身份；短时和长时运行的 agent 负载，保留上下文；极快的突发执行，空闲时没有计算费用。">
+
+来源：同一份演示文稿的第 8 页，原样展示。ACA Sandboxes 已正式发布，产品组列出三个特点：硬件隔离的 microVM、保留上下文、空闲时不收计算费用。“保留上下文”具体保留什么，[结果 1](#结果-1停掉的沙箱-040-秒后应答内存还在停掉的会话要-199-秒只剩文件)和[结果 4](#结果-4任务被杀被停没人管hosted-agent-都能做完)测过：停止、崩溃、长时间没人访问之后，两边各留下了什么。
 
 | Microsoft 文档怎么写 | Hosted agent | ACA Sandboxes |
 |---|---|---|
