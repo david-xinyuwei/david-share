@@ -8,13 +8,15 @@ This page answers five questions that come up when you choose the models: where 
 
 | Model | Runs on | Used when | Download, GB | Memory, GB | Seconds per question, median |
 |---|---|---|---:|---:|---:|
-| d3.1-nano | the PC, in PyTorch | it scores every question first; `keep_on_device=True` skips it | 4.5 | 9.7 | 1.9 |
-| Qwen3.5-4B | the PC, in Foundry Local | the score is below the cut-off, or the question must stay on the PC | 3 | up to 4.8 | 1.3 |
+| d3.1-nano | the PC, in PyTorch | it scores every question first; `keep_on_device=True` skips it | 4.5 | 4.7 | 2.5 |
+| Qwen3.5-4B | the PC, in Foundry Local | the score is below the cut-off, or the question must stay on the PC | 3 | up to 4.8 | 1.4 |
 | gpt-6-sol | Azure, in Microsoft Foundry | the score is at the cut-off or above | none | none on the PC | 2.0 |
 
-These figures are from a server CPU without a GPU. A question that stays on the PC takes 3.2 seconds from question to answer. One that goes to the cloud takes 4.1, because it is scored on the PC first and then answered in the cloud.
+These figures are from a server CPU without a GPU. A question that stays on the PC takes 3.8 seconds from question to answer. One that goes to the cloud takes 4.4, because it is scored on the PC first and then answered in the cloud.
 
-**Why d3.1-nano takes twice its download in memory.** The downloaded weights are 16-bit BF16. The CPU of the test machine is slow with BF16: one very short question took 6.8 seconds, against 1.2 in 32-bit FP32. So on a CPU the program converts the model to FP32. In BF16 it takes 5.1 GB.
+**How d3.1-nano saves memory on a CPU.** The downloaded weights are 16-bit BF16. The CPU of the test machine is slow with BF16: one very short question took 6.8 seconds, against 1.2 in 32-bit FP32. All weights in FP32, however, take 9.7 GB. So the program keeps the weights in BF16 and converts each layer to FP32 only while that layer runs. That takes 4.7 GB, and the 48 scores are the same to the last digit. The price is about a quarter more time: with the two ways taking turns on every question, the medians were 2.3 and 1.8 seconds.
+
+**Why not 8 bits.** With PyTorch's dynamic INT8 the memory falls to 3.2 GB and the time to half. On the 48 everyday questions the separation is no worse, 80%. But on the 80 public calculations it falls from 79 to 60%, and on the 160 public knowledge questions from 73 to 65%. So it is not used. The score of every question is in [`data/measured/int8_on_cpu.jsonl`](../data/measured/int8_on_cpu.jsonl).
 
 **With a GPU, Qwen3.5-4B still runs on the CPU.** Given only the alias `qwen3.5-4b`, Foundry Local picks the GPU version on a PC with a GPU. On the A2000 with its 4 GB that version and the selector compete for the GPU memory, and the answer to the byte question took 14.4 seconds instead of 1.2. So the default names the CPU version in full, `qwen3.5-4b-generic-cpu:3`. On a PC with more GPU memory the alias is worth a try, with a new cut-off.
 
@@ -22,21 +24,21 @@ These figures are from a server CPU without a GPU. A question that stays on the 
 
 | Physical CPU cores | d3.1-nano scores, median, seconds | d3.1-nano scores, longest, seconds | Qwen3.5-4B answers, median, seconds | From question to answer, median, seconds | Peak memory of the program, GB |
 |---|---:|---:|---:|---:|---:|
-| 16 | 1.9 | 2.5 | 1.4 | 3.6 | 14.5 |
-| 8 | 2.2 | 2.8 | 1.7 | 4.1 | 14.5 |
+| 16 | 2.4 | 3.4 | 1.5 | 4.1 | 9.5 |
+| 8 | 2.5 | 3.3 | 2.0 | 4.6 | 9.5 |
 
 With half the cores a question takes 0.5 seconds longer, and the memory stays the same. This was a run of its own, so the row for 16 cores differs a little from the figures above.
 
 ## Seconds on different hardware
 
-How long the selector takes for a question, on 48 short questions. The two rows of the server CPU are from another run, on 30 December, and differ a little from the 1.9 seconds of the section above:
+How long the selector takes for a question, on 48 short questions. The two rows of the server CPU are from a run of the selector alone:
 
 | Hardware | Selector | Median, seconds | Longest, seconds | Takes, GB |
 |---|---|---:|---:|---:|
-| server CPU, EPYC 7763, 16 cores | d3.1-nano | 2.1 | 3.0 | 9.7, memory |
-| server CPU, EPYC 7763, 16 cores | d3-lite | 0.6 | 0.9 | 4.3, memory |
-| laptop CPU, i7-11370H, 4 cores | d3.1-nano | 5.9 | 20.2 | 9.7, memory |
-| laptop CPU, i7-11370H, 4 cores | d3-lite | 1.9 | 13.9 | 4.3, memory |
+| server CPU, EPYC 7763, 16 cores | d3.1-nano | 2.5 | 3.5 | 4.7, memory |
+| server CPU, EPYC 7763, 16 cores | d3-lite | 0.8 | 1.1 | 2.3, memory |
+| laptop CPU, i7-11370H, 4 cores | d3.1-nano | 5.9 | 20.2 | 4.9, memory |
+| laptop CPU, i7-11370H, 4 cores | d3-lite | 1.9 | 13.9 | 2.5, memory |
 | laptop GPU, RTX A2000, 4 GB | d3.1-nano-INT4 | 0.4 | 0.5 | 2.8, GPU memory |
 | laptop GPU, RTX A2000, 4 GB | d3.1-nano | 2.2 | 4.4 | 5.2, GPU memory, does not fit |
 | laptop GPU, RTX A2000, 4 GB | d3-lite | 0.2 | 0.3 | 2.0, GPU memory |
@@ -47,8 +49,8 @@ A longer text takes longer. Seconds for the same meeting notes, cut to four leng
 
 | Selector and hardware | 250 tokens | 500 tokens | 1,000 tokens | 2,000 tokens |
 |---|---:|---:|---:|---:|
-| d3.1-nano on the server CPU | 3.4 | 5.1 | 8.1 | 19.4 |
-| d3-lite on the server CPU | 1.1 | 1.7 | 2.5 | 4.4 |
+| d3.1-nano on the server CPU | 3.2 | 4.4 | 7.3 | 11.2 |
+| d3-lite on the server CPU | 1.0 | 1.5 | 2.8 | 5.3 |
 | d3.1-nano on the laptop CPU | 13.7 | 19.8 | 24.3 | 38.4 |
 | d3.1-nano-INT4 on the A2000 | 0.5 | 0.6 | 0.8 | 1.3 |
 | d3-lite on the A2000 | 0.3 | 0.3 | 0.5 | 0.8 |
@@ -57,7 +59,7 @@ What to look at:
 
 - **Use an NVIDIA GPU when there is one, but only with a model that fits.** The original d3.1-nano needs 5.2 GB of GPU memory. On a GPU with 4 GB Windows borrows the rest from the PC's memory: a question takes 2.2 seconds, five times as long as with the INT4 version, and a text of 2,000 tokens 35 seconds. The INT4 version stores its weights in 4 bits and needs 2.8 GB.
 - **The INT4 version judges much like the original.** With the same cut-off of 0.18, 2 of the 48 questions change place, both from the PC to the cloud. The separation is 82%, against 79% for the original.
-- **The laptop's CPU was measured on an ordinary working day.** OneDrive, VS Code and other programs were open, and the CPU was more than 90% busy most of the time. With d3.1-nano the free memory fell from 10.0 to 1.3 GB, and Windows moved part of the memory to the disk. So both rows are slow, and their longest question most of all.
+- **The seconds of the two laptop CPU rows are on the slow side.** They were measured on the morning of 30 December with an earlier version of the program. There d3.1-nano took 9.7 GB, the free memory fell from 10.0 to 1.3 GB, and Windows moved part of the memory to the disk; OneDrive, VS Code and other programs were open, and the CPU was more than 90% busy most of the time. The memory column is for the program as it is now. That program was measured on this laptop with 24 questions: a median of 5.7 seconds for d3.1-nano, 10.3 at most.
 
 Which one for your PC:
 
@@ -65,8 +67,8 @@ Which one for your PC:
 |---|---|---|---|
 | NVIDIA GPU with 8 GB or more | d3.1-nano | about 5 GB of GPU memory | not measured |
 | NVIDIA GPU with 4 to 6 GB | d3.1-nano-INT4 | 2.8 GB of GPU memory | about 0.4 seconds |
-| No NVIDIA GPU, 24 GB of memory or more | d3.1-nano on the CPU | 9.7 GB of memory | about 2 seconds on 16 server cores, 6 on a 4-core laptop |
-| No NVIDIA GPU, less memory | d3-lite with two readings | 4.3 GB of memory | about 1 second on 16 server cores, 4 on a 4-core laptop |
+| No NVIDIA GPU, 24 GB of memory or more | d3.1-nano on the CPU | 4.7 GB of memory | about 2.5 seconds on 16 server cores, 5.9 on a 4-core laptop |
+| No NVIDIA GPU, less memory | d3-lite with two readings | 2.3 GB of memory | about 1.5 seconds on 16 server cores, 3.9 on a 4-core laptop |
 
 `infra/up.ps1` chooses among the first three by itself; the fourth takes `./infra/up.ps1 -Selector d3-lite`. The first was not tried on a GPU with 8 GB: its figure is what the model asked for on the A2000. The seconds in the fourth row are twice those of one reading.
 
@@ -113,22 +115,22 @@ What to look at:
 
 d3.1-nano belongs to the Decision 3 models of the vLLM Semantic Router team, all under the Apache License 2.0. The scores are the authors' own, on the public questions of the Jev Decision Index 0.3, taken from the [model pages](https://huggingface.co/vllm-sr) on 30 December 2026:
 
-| Model | Parameters, billion | Weight files, GB | Weights in FP32, GB | Published score | Measured here |
-|---|---:|---:|---:|---:|---:|
-| [d3-edge](https://huggingface.co/vllm-sr/d3-edge) | 0.59 | 1.2 | 2.4 | 28.82 | no |
-| [d3-lite](https://huggingface.co/vllm-sr/d3-lite) | 0.85 | 1.7 | 3.4 | 36.93 | yes |
-| [d3-nano](https://huggingface.co/vllm-sr/d3-nano) | 2.21 | 4.4 | 8.9 | 42.22 | only in llama.cpp |
-| [d3.1-nano](https://huggingface.co/vllm-sr/d3.1-nano) | 2.21 | 4.4 | 8.9 | 62.96 | yes, the default here |
-| [d3-mini](https://huggingface.co/vllm-sr/d3-mini) | 4.54 | 9.1 | 18.2 | 54.90 | no |
-| [d3-flash](https://huggingface.co/vllm-sr/d3-flash) | 8.39 | 16.8 | 33.6 | 57.79 | no |
-| [d3](https://huggingface.co/vllm-sr/d3) | 26.09 | 52.2 | 104.3 | 65.45 | no |
-| [d3-turbo](https://huggingface.co/vllm-sr/d3-turbo) | 26.09 | 52.2 | 104.3 | 71.7 | no |
+| Model | Parameters, billion | Weight files, GB | Published score | Measured here |
+|---|---:|---:|---:|---:|
+| [d3-edge](https://huggingface.co/vllm-sr/d3-edge) | 0.59 | 1.2 | 28.82 | no |
+| [d3-lite](https://huggingface.co/vllm-sr/d3-lite) | 0.85 | 1.7 | 36.93 | yes |
+| [d3-nano](https://huggingface.co/vllm-sr/d3-nano) | 2.21 | 4.4 | 42.22 | only in llama.cpp |
+| [d3.1-nano](https://huggingface.co/vllm-sr/d3.1-nano) | 2.21 | 4.4 | 62.96 | yes, the default here |
+| [d3-mini](https://huggingface.co/vllm-sr/d3-mini) | 4.54 | 9.1 | 54.90 | no |
+| [d3-flash](https://huggingface.co/vllm-sr/d3-flash) | 8.39 | 16.8 | 57.79 | no |
+| [d3](https://huggingface.co/vllm-sr/d3) | 26.09 | 52.2 | 65.45 | no |
+| [d3-turbo](https://huggingface.co/vllm-sr/d3-turbo) | 26.09 | 52.2 | 71.7 | no |
 
 What to look at:
 
 - **Larger is not always better.** d3-mini and d3-flash have 2 and 4 times the parameters of d3.1-nano and lower published scores. d3 has 12 times the parameters and scores 2.5 points higher.
-- **The larger ones are too big and too slow for most PCs.** The weights alone take 18.2 GB in FP32 for d3-mini and 33.6 GB for d3-flash. On a CPU the time follows the number of parameters: 0.6 seconds for d3-lite and 1.8 for d3.1-nano, which suggests about 4 for d3-mini and 7 for d3-flash. Those two were not measured.
-- **When memory is short, go smaller.** d3-lite takes 4.3 GB, and 1.1 GB in llama.cpp. It depends on the wording and on the order of the options, so let it read twice; see the [comparison on the results page](RESULTS.md#d31-nano-and-d3-lite-on-288-questions).
+- **The larger ones are too big and too slow for most PCs.** The weights alone take 9.1 GB of memory for d3-mini and 16.8 GB for d3-flash. On a CPU the time follows the number of parameters: 0.8 seconds for d3-lite and 2.5 for d3.1-nano, which suggests about 5 for d3-mini and 9 for d3-flash. Those two were not measured.
+- **When memory is short, go smaller.** d3-lite takes 2.3 GB, and 1.1 GB in llama.cpp. It depends on the wording and on the order of the options, so let it read twice; see the [comparison on the results page](RESULTS.md#d31-nano-and-d3-lite-on-288-questions).
 - **The same model also comes compressed.** d3.1-nano has an [INT4](https://huggingface.co/vllm-sr/d3.1-nano-INT4) version (2.5 GB) and an [FP8](https://huggingface.co/vllm-sr/d3.1-nano-FP8) version (3.4 GB), both for GPUs only. FP8 needs a GPU with FP8 units, which the A2000 lacks, so it was not measured.
 
 ## Running them on a CPU
@@ -147,9 +149,9 @@ Two sizes that llama.cpp already supports, in the 8-bit format Q8_0 with 8 threa
 | Model and runtime | Median, seconds | Longest, seconds | Memory, GB | Separation, all 48 |
 |---|---:|---:|---:|---:|
 | d3-lite in llama.cpp, Q8_0 | 0.7 | 1.0 | 1.1 | 86% |
-| d3-lite in PyTorch, FP32 | 0.6 | 0.9 | 4.3 | 86% |
+| d3-lite in PyTorch, FP32 | 0.8 | 1.1 | 2.3 | 86% |
 | d3-nano in llama.cpp, Q8_0 | 1.5 | 2.4 | 2.3 | 82% |
 
-In llama.cpp, d3-lite needs 1.1 GB of memory instead of 4.3, with nearly the same separation. The score of every question is in [`data/measured/llama_cpp/`](../data/measured/llama_cpp).
+In llama.cpp, d3-lite needs 1.1 GB of memory instead of 2.3, with nearly the same separation. The score of every question is in [`data/measured/llama_cpp/`](../data/measured/llama_cpp).
 
 **Data-center GPU.** The authors report 38.9 milliseconds for a request with three questions on an AMD Instinct MI300X ([model page of the INT4 version](https://huggingface.co/vllm-sr/d3.1-nano-INT4)). That was not measured here.

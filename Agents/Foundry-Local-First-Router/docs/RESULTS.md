@@ -6,14 +6,14 @@ This page holds the setup, the method, the full tables and the limits behind the
 
 ## Test setup
 
-<img src="../images/test-topology-en.png" width="900" alt="Test topology. 48 questions, 24 in English and the same 24 in Chinese, from data/questions.jsonl go into one Python process, tools/collect.py router, on the test machine: Windows 11 x64, AMD EPYC 7763 server CPU, no GPU. Inside it d3.1-nano, PyTorch on the CPU in FP32, scores each question; clock A. Below 0.18 Foundry Local 2.5.0 answers with Qwen3.5-4B, context of 8,192 tokens, thinking off, temperature 0; clock B. At 0.18 or higher a client with the OpenAI SDK and an Entra ID token calls a Foundry resource in Azure, Sweden Central, over HTTPS: gpt-6-sol 2026-09-22, Global Standard, reasoning effort medium; clock C, network included. Where Global Standard ran the model is not known. tools/grading.py checks every answer by rule. All clocks are on the test machine; memory is the working set of the process. The same 48 questions ran twice more for comparison: Qwen3.5-4B alone, clock B only, and gpt-6-sol alone, clock C only.">
+<img src="../images/test-topology-en.png" width="900" alt="Test topology. 48 questions, 24 in English and the same 24 in Chinese, from data/questions.jsonl go into the test program, tools/collect.py router, on the test machine: Windows 11 x64, AMD EPYC 7763 server CPU, no GPU. d3.1-nano, in a process of its own, PyTorch on the CPU in FP32, scores each question; clock A. Below 0.18 Foundry Local 2.5.0 answers with Qwen3.5-4B, context of 8,192 tokens, thinking off, temperature 0; clock B. At 0.18 or higher a client with the OpenAI SDK and an Entra ID token calls a Foundry resource in Azure, Sweden Central, over HTTPS: gpt-6-sol 2026-09-22, Global Standard, reasoning effort medium; clock C, network included. Where Global Standard ran the model is not known. tools/grading.py checks every answer by rule. All clocks are on the test machine; memory is the working set of the two processes together. The same 48 questions ran twice more for comparison: Qwen3.5-4B alone, clock B only, and gpt-6-sol alone, clock C only.">
 
 What the figure shows: where each part ran and what each clock measures. It is an original explanatory diagram.
 
 | Item | What was used |
 |---|---|
-| Date and machine | 29 December 2026; Windows 11 x64 on an AMD EPYC 7763 server CPU, 128 GB of memory, no GPU |
-| Selector | d3.1-nano, revision `b7b1be1c`, in FP32 on the CPU |
+| Date and machine | 29 December 2026; time and memory measured again on 30 December with the program as it is now; Windows 11 x64 on an AMD EPYC 7763 server CPU, 128 GB of memory, no GPU |
+| Selector | d3.1-nano, revision `b7b1be1c`, on the CPU: weights stored in BF16, calculation in FP32 |
 | On-device model | Qwen3.5-4B from the Foundry Local catalog (`qwen3.5-4b-generic-cpu:3`), Foundry Local SDK 2.5.0, temperature 0, thinking switched off, context of 8,192 tokens |
 | Cloud model | gpt-6-sol, version 2026-09-22, Global Standard in Sweden Central, reasoning effort medium |
 | Questions | 24 everyday questions in [`data/questions.jsonl`](../data/questions.jsonl), each in English and in Chinese: 48 in all. For result 3 also 36 generated arithmetic and logic puzzles in [`data/puzzles.jsonl`](../data/puzzles.jsonl), again in both languages |
@@ -77,23 +77,23 @@ With `keep_on_device=True` neither the selector nor the cloud is called; the off
 
 | Step | Median, seconds | Longest, seconds | Questions |
 |---|---:|---:|---:|
-| d3.1-nano judges the question, on the PC | 1.9 | 2.7 | 48 |
-| Qwen3.5-4B answers, on the PC | 1.3 | 8.5 | 18 |
-| gpt-6-sol answers, in the cloud | 2.0 | 4.6 | 30 |
-| From question to answer, answered on the PC | 3.2 | 10.3 | 18 |
-| From question to answer, answered in the cloud | 4.1 | 6.5 | 30 |
+| d3.1-nano judges the question, on the PC | 2.5 | 3.6 | 48 |
+| Qwen3.5-4B answers, on the PC | 1.4 | 9.3 | 18 |
+| gpt-6-sol answers, in the cloud | 2.0 | 3.9 | 30 |
+| From question to answer, answered on the PC | 3.8 | 11.4 | 18 |
+| From question to answer, answered in the cloud | 4.4 | 6.5 | 30 |
 
 The last two rows are the score and the answer of the same question, added up per question before the median was taken, so they differ a little from the sum of the medians above.
 
-The server CPU has more cores than a laptop; expect other times there. [MODELS.md](MODELS.md#where-the-three-models-run) has the figures for 8 cores. The first cloud answer of a session takes longer because it opens the connection: a new session needed 4.4 seconds for the PIN puzzle the first time and 3.1 the second time, each the median of three. The Entra ID token is fetched while the models load; fetched only when first needed, the first answer took 5.3 seconds.
+The server CPU has more cores than a laptop, so expect other times there; [MODELS.md](MODELS.md#where-the-three-models-run) has the figures for 8 cores. The first cloud answer of a session takes longer because it opens the connection: a new session needed 4.4 seconds for the PIN puzzle the first time and 3.1 the second time, each the median of three. The Entra ID token is fetched while the models load; fetched only when first needed, the first answer took 5.3 seconds.
 
 | What is in memory | Memory, GB |
 |---|---:|
-| d3.1-nano alone, in FP32 | 9.7 |
+| d3.1-nano alone | 4.7 |
 | Qwen3.5-4B in Foundry Local, peak while answering, context 262,144 tokens as delivered | 21.4 |
 | Qwen3.5-4B in Foundry Local, peak while answering, context 8,192 tokens | 4.8 |
-| The whole program with d3.1-nano, context 8,192 tokens | 14.0 |
-| The whole program with d3-lite instead, context 8,192 tokens | 8.4 |
+| The whole program with d3.1-nano, context 8,192 tokens | 9.0 |
+| The whole program with d3-lite instead, context 8,192 tokens | 6.6 |
 
 The difference between the second and the third row is the memory Foundry Local reserves for every answer. It follows the context length in the model's `genai_config.json`; the length of the question makes no difference. The shorter context changed none of the 120 answers.
 
@@ -105,8 +105,8 @@ The difference between the second and the third row is the memory Foundry Local 
 
 | Selector | Version | Parameters, billion | Runs in | Memory, GB | Seconds per question, median / longest |
 |---|---|---:|---|---:|---:|
-| d3.1-nano (default) | `b7b1be1c` | 2.21 | PyTorch, FP32 | 9.7 | 1.8 / 3.1 |
-| d3-lite | `6c01fba1` | 0.85 | PyTorch, FP32 | 4.3 | 0.6 / 0.9 |
+| d3.1-nano (default) | `b7b1be1c` | 2.21 | PyTorch, FP32 | 4.7 | 2.5 / 3.5 |
+| d3-lite | `6c01fba1` | 0.85 | PyTorch, FP32 | 2.3 | 0.8 / 1.1 |
 | kev-0.8b | `kev-0.8b-generic-cpu:2` | 0.8 | Foundry Local | 1.7 | 0.5 / 0.7 |
 | Vela 3.1 pico 380M | `90706128` | 0.38 | PyTorch, FP32 | 2.0 | 0.3 / 0.5 |
 | Vela 3.1 fast | `0ed6ed30` | 0.38 | PyTorch, FP32 | 2.0 | 0.3 / 0.6 |
@@ -230,4 +230,4 @@ Score: what d3.1-nano gave, English / Chinese. "PC alone": was Qwen3.5-4B right?
 - 24 questions are few. One question more or less moves a result by 2 to 4 percentage points.
 - The questions are short, single and have one checkable answer. Conversations, documents and open-ended writing were not measured.
 - Another on-device model makes other questions hard. The cut-off belongs to Qwen3.5-4B without thinking.
-- On a laptop only the selector was measured, not the whole chain. AMD GPUs and NPUs were not measured at all.
+- AMD GPUs and NPUs were not measured.

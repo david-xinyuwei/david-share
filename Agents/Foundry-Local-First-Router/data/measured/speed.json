@@ -4,35 +4,35 @@
    "selector": "d3.1-nano",
    "cores": 16,
    "questions": 48,
-   "median_s": 2.09,
-   "longest_s": 2.99,
-   "memory_GB": 9.7,
-   "peak_memory_GB": 9.8,
+   "median_s": 2.54,
+   "longest_s": 3.49,
+   "memory_GB": 4.7,
+   "peak_memory_GB": 5.1,
    "largest_score_difference_to_the_published_run": 0.0,
    "seconds_by_text_length_in_tokens": {
-    "250": 3.37,
-    "500": 5.06,
-    "1000": 8.13,
-    "2000": 19.37
+    "250": 3.21,
+    "500": 4.42,
+    "1000": 7.28,
+    "2000": 11.22
    },
-   "finished": "2026-12-30 11:13:16"
+   "finished": "2026-12-30 15:26:36"
   },
   {
    "selector": "d3-lite",
    "cores": 16,
    "questions": 48,
-   "median_s": 0.55,
-   "longest_s": 0.89,
-   "memory_GB": 4.3,
-   "peak_memory_GB": 4.3,
+   "median_s": 0.76,
+   "longest_s": 1.11,
+   "memory_GB": 2.3,
+   "peak_memory_GB": 2.4,
    "largest_score_difference_to_the_published_run": 0.0,
    "seconds_by_text_length_in_tokens": {
-    "250": 1.05,
-    "500": 1.67,
-    "1000": 2.46,
-    "2000": 4.43
+    "250": 1.02,
+    "500": 1.51,
+    "1000": 2.79,
+    "2000": 5.31
    },
-   "finished": "2026-12-30 10:26:34"
+   "finished": "2026-12-30 15:27:58"
   }
  ],
  "laptop": {

@@ -6,14 +6,14 @@
 
 ## 测试环境
 
-<img src="../images/test-topology-zh.png" width="900" alt="测试拓扑图。data/questions.jsonl 里的 48 道题，24 道英文和同样 24 道的中文版，进入测试机上的一个 Python 进程 tools/collect.py router。测试机是 Windows 11 x64，AMD EPYC 7763 服务器 CPU，没有显卡。进程里的 d3.1-nano 用 PyTorch 在 CPU 上以 FP32 给每道题打分，计时点 A。低于 0.18，由 Foundry Local 2.5.0 里的 Qwen3.5-4B 回答，上下文 8,192 个 token，不思考，温度 0，计时点 B。达到 0.18，由 OpenAI SDK 客户端用 Entra ID 令牌，通过 HTTPS 调用 Azure 瑞典中部的 Foundry 资源：gpt-6-sol 2026-09-22，Global Standard，推理强度 medium，计时点 C，含网络。Global Standard 在哪个区域运行模型，无从得知。tools/grading.py 按规则判定每个答案。计时点都在测试机上，内存是这个进程占用的物理内存。同样 48 道题另跑两遍做对照：只用 Qwen3.5-4B，只有 B；只用 gpt-6-sol，只有 C。">
+<img src="../images/test-topology-zh.png" width="900" alt="测试拓扑图。data/questions.jsonl 里的 48 道题，24 道英文和同样 24 道的中文版，进入测试机上的测试程序 tools/collect.py router。测试机是 Windows 11 x64，AMD EPYC 7763 服务器 CPU，没有显卡。d3.1-nano 单独占一个进程，用 PyTorch 在 CPU 上以 FP32 计算，给每道题打分，计时点 A。低于 0.18，由 Foundry Local 2.5.0 里的 Qwen3.5-4B 回答，上下文 8,192 个 token，不思考，温度 0，计时点 B。达到 0.18，由 OpenAI SDK 客户端用 Entra ID 令牌，通过 HTTPS 调用 Azure 瑞典中部的 Foundry 资源：gpt-6-sol 2026-09-22，Global Standard，推理强度 medium，计时点 C，含网络。Global Standard 在哪个区域运行模型，无从得知。tools/grading.py 按规则判定每个答案。计时点都在测试机上，内存是两个进程一共占用的物理内存。同样 48 道题另跑两遍做对照：只用 Qwen3.5-4B，只有 B；只用 gpt-6-sol，只有 C。">
 
 图里画的是每个部分在哪里运行，以及每个计时点量的是什么。这是我们自己画的示意图。
 
 | 项目 | 用了什么 |
 |---|---|
-| 日期和机器 | 2026 年 12 月 29 日；Windows 11 x64，AMD EPYC 7763 服务器 CPU，128 GB 内存，没有显卡 |
-| 选择器 | d3.1-nano，版本 `b7b1be1c`，在 CPU 上以 FP32 运行 |
+| 日期和机器 | 2026 年 12 月 29 日；用时和内存在 12 月 30 日按现在的程序重测；Windows 11 x64，AMD EPYC 7763 服务器 CPU，128 GB 内存，没有显卡 |
+| 选择器 | d3.1-nano，版本 `b7b1be1c`，在 CPU 上运行：权重以 BF16 存放，计算用 FP32 |
 | 本机模型 | Foundry Local 目录里的 Qwen3.5-4B（`qwen3.5-4b-generic-cpu:3`），Foundry Local SDK 2.5.0，温度 0，关闭思考，上下文 8,192 个 token |
 | 云端模型 | gpt-6-sol，版本 2026-09-22，瑞典中部的 Global Standard 部署，推理强度 medium |
 | 题目 | [`data/questions.jsonl`](../data/questions.jsonl) 里的 24 道日常问题，每道有英文和中文，共 48 道。结果 3 另外用了 [`data/puzzles.jsonl`](../data/puzzles.jsonl) 里 36 道程序生成的计算和逻辑题，同样是两种语言 |
@@ -77,11 +77,11 @@ python tools/calibrate.py --selector data/measured/selector.jsonl --on-device da
 
 | 步骤 | 用时中位数（秒） | 最长（秒） | 题数 |
 |---|---:|---:|---:|
-| d3.1-nano 在 PC 上判断难度 | 1.9 | 2.7 | 48 |
-| Qwen3.5-4B 在 PC 上回答 | 1.3 | 8.5 | 18 |
-| gpt-6-sol 在云端回答 | 2.0 | 4.6 | 30 |
-| 从提问到答案，在 PC 上回答 | 3.2 | 10.3 | 18 |
-| 从提问到答案，在云端回答 | 4.1 | 6.5 | 30 |
+| d3.1-nano 在 PC 上判断难度 | 2.5 | 3.6 | 48 |
+| Qwen3.5-4B 在 PC 上回答 | 1.4 | 9.3 | 18 |
+| gpt-6-sol 在云端回答 | 2.0 | 3.9 | 30 |
+| 从提问到答案，在 PC 上回答 | 3.8 | 11.4 | 18 |
+| 从提问到答案，在云端回答 | 4.4 | 6.5 | 30 |
 
 后两行是同一道题的判断加回答，先逐题相加，再取中位数，所以和上面几行的中位数相加略有出入。
 
@@ -89,11 +89,11 @@ python tools/calibrate.py --selector data/measured/selector.jsonl --on-device da
 
 | 内存里有什么 | 内存（GB） |
 |---|---:|
-| 只有 d3.1-nano，FP32 | 9.7 |
+| 只有 d3.1-nano | 4.7 |
 | Foundry Local 里的 Qwen3.5-4B，回答时的峰值，出厂上下文 262,144 个 token | 21.4 |
 | Foundry Local 里的 Qwen3.5-4B，回答时的峰值，上下文 8,192 个 token | 4.8 |
-| 整个程序，选择器用 d3.1-nano，上下文 8,192 个 token | 14.0 |
-| 整个程序，选择器换成 d3-lite，上下文 8,192 个 token | 8.4 |
+| 整个程序，选择器用 d3.1-nano，上下文 8,192 个 token | 9.0 |
+| 整个程序，选择器换成 d3-lite，上下文 8,192 个 token | 6.6 |
 
 第二行和第三行的差别，是 Foundry Local 每次回答预留的内存。预留多少由模型 `genai_config.json` 里的上下文长度决定，和问题长短无关。改短上下文以后，120 个答案一个都没变。
 
@@ -105,8 +105,8 @@ python tools/calibrate.py --selector data/measured/selector.jsonl --on-device da
 
 | 选择器 | 版本 | 参数量（十亿） | 运行方式 | 内存（GB） | 每题用时（秒），中位数 / 最长 |
 |---|---|---:|---|---:|---:|
-| d3.1-nano（默认） | `b7b1be1c` | 2.21 | PyTorch，FP32 | 9.7 | 1.8 / 3.1 |
-| d3-lite | `6c01fba1` | 0.85 | PyTorch，FP32 | 4.3 | 0.6 / 0.9 |
+| d3.1-nano（默认） | `b7b1be1c` | 2.21 | PyTorch，FP32 | 4.7 | 2.5 / 3.5 |
+| d3-lite | `6c01fba1` | 0.85 | PyTorch，FP32 | 2.3 | 0.8 / 1.1 |
 | kev-0.8b | `kev-0.8b-generic-cpu:2` | 0.8 | Foundry Local | 1.7 | 0.5 / 0.7 |
 | Vela 3.1 pico 380M | `90706128` | 0.38 | PyTorch，FP32 | 2.0 | 0.3 / 0.5 |
 | Vela 3.1 fast | `0ed6ed30` | 0.38 | PyTorch，FP32 | 2.0 | 0.3 / 0.6 |
@@ -230,4 +230,4 @@ python tools/calibrate.py --selector data/measured/public/one-reading/wording-1/
 - 24 道题很少，多对或多错一道，结果就会变动 2 到 4 个百分点。
 - 题目都是简短、单独、有标准答案的问题。没有测多轮对话、文档和开放式写作。
 - 换一个本机模型，难题就会变。这条分数线只属于关闭思考的 Qwen3.5-4B。
-- 笔记本上只测了选择器，没有测整条链路。AMD 显卡和 NPU 都没有测过。
+- AMD 显卡和 NPU 都没有测过。

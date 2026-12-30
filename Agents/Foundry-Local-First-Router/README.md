@@ -31,13 +31,13 @@ Microsoft Learn, [Foundry Local architecture overview](https://learn.microsoft.c
 
 The answers are under [Results](#results). How d3.1-nano compares with five other selectors, one of them from the Foundry Local catalog, is under [Which selector](#which-selector). To run it on your own PC with a model in your own subscription, follow the [Steps](#steps).
 
-<img src="images/architecture-en.png" width="900" alt="Architecture as a flow from left to right; the numbers are the step numbers under Steps. 4 Your program calls router.ask with a question; the two examples are How many bits are in one byte and a 4-digit PIN puzzle. This PC, set up in step 2, needs no GPU and was tested with 8 and 16 cores. On it, d3.1-nano, which takes 9.7 GB of memory, estimates how likely the on-device model is to get the question wrong: 0.05 for the byte question, 0.69 for the puzzle. 5 The score is compared with the cut-off, 0.18. Below it, Foundry Local answers with Qwen3.5-4B, which takes up to 4.8 GB of memory, free and offline, and the question stays on the PC; answer 8. At 0.18 or higher, gpt-6-sol in Microsoft Foundry in your Azure subscription, also set up in step 2, answers, called with your Entra ID sign-in and no API key and billed per token; answer 2567. With keep_on_device=True the question goes straight to Foundry Local, with no score and no cloud. Your program gets the answer, where it was given and which model gave it. Step 3, infra/verify.ps1, sends both examples through; step 6, infra/down.ps1, removes both sides.">
+<img src="images/architecture-en.png" width="900" alt="Architecture as a flow from left to right; the numbers are the step numbers under Steps. 4 Your program calls router.ask with a question; the two examples are How many bits are in one byte and a 4-digit PIN puzzle. This PC, set up in step 2, needs no GPU and was tested with 8 and 16 cores. On it, d3.1-nano, which takes 4.7 GB of memory, estimates how likely the on-device model is to get the question wrong: 0.05 for the byte question, 0.69 for the puzzle. 5 The score is compared with the cut-off, 0.18. Below it, Foundry Local answers with Qwen3.5-4B, which takes up to 4.8 GB of memory, free and offline, and the question stays on the PC; answer 8. At 0.18 or higher, gpt-6-sol in Microsoft Foundry in your Azure subscription, also set up in step 2, answers, called with your Entra ID sign-in and no API key and billed per token; answer 2567. With keep_on_device=True the question goes straight to Foundry Local, with no score and no cloud. Your program gets the answer, where it was given and which model gave it. Step 3, infra/verify.ps1, sends both examples through; step 6, infra/down.ps1, removes both sides.">
 
 What the figure shows: the path of the two examples, with the number in each circle being the step number under [Steps](#steps). d3.1-nano gives each question a score between 0 and 1. Below the cut-off, Qwen3.5-4B in Foundry Local answers it on the PC; at the cut-off or above, gpt-6-sol in Microsoft Foundry answers it. `keep_on_device=True` skips both the score and the cloud. The memory in the boxes was measured without a GPU. It is an original explanatory diagram.
 
 When each model is used and what it needs, how d3.1-nano makes the score, which other sizes there are, and whether llama.cpp or vLLM can run them: [`docs/MODELS.md`](docs/MODELS.md).
 
-Three things to know before you start: without a GPU the two on-device models take about 14 GB of memory; the cut-off fits one on-device model and one wording of the selector's question, so [step 5](#5-set-the-cut-off-for-your-own-questions) sets it again when you change either; and a failure on one side is reported, never answered by the other side.
+Three things to know before you start: without a GPU the two on-device models take about 9 GB of memory; the cut-off fits one on-device model and one wording of the selector's question, so [step 5](#5-set-the-cut-off-for-your-own-questions) sets it again when you change either; and a failure on one side is reported, never answered by the other side.
 
 ## Results
 
@@ -48,7 +48,7 @@ Six results, in the order of the questions:
 3. [One cut-off keeps 18 of 48 questions on the PC](#result-3-one-cut-off-decides-and-it-belongs-to-your-kind-of-questions): of the 24 questions that Qwen3.5-4B gets wrong, 20 go to the cloud and 4 stay behind. A cut-off taken from another kind of question leaves 15 behind.
 4. [The chain answers 44 of 48 correctly, the on-device model alone 24](#result-4-the-chain-answers-more-questions-correctly): with 30 cloud calls. The cloud model alone answers 48 with 48 calls.
 5. [What you keep on the PC stays there](#result-5-what-you-keep-on-the-pc-stays-there): `keep_on_device=True` calls neither the selector nor the cloud, and a failure on one side never moves a question to the other.
-6. [A question takes about 4.0 seconds on a CPU, and both models together 14 GB of memory](#result-6-time-and-memory): a shorter context cut the peak of the on-device model from 21.4 to 4.8 GB. Sending 30 questions instead of 48 saved 28% of the [cloud cost](#time-and-cost).
+6. [A question takes about 4.3 seconds on a CPU, and both models together 9 GB of memory](#result-6-time-and-memory): a shorter context cut the peak of the on-device model from 21.4 to 4.8 GB. Sending 30 questions instead of 48 saved 28% of the [cloud cost](#time-and-cost).
 
 Where they come from: measured on 29 December 2026 on a Windows 11 x64 machine with a server CPU (AMD EPYC 7763) and no GPU, with 24 everyday questions, each in English and in Chinese. Every answer was checked by rule, not by a model. Test setup, method, every question with its outcome and the limits: [`docs/RESULTS.md`](docs/RESULTS.md). What each check proves and what was not tested: [`docs/TESTING.md`](docs/TESTING.md). The raw answers: [`data/measured/`](data/measured).
 
@@ -123,15 +123,25 @@ d3.1-nano judges difficulty, not sensitivity. Your program has to decide what mu
 
 | Step | Median, seconds | Longest, seconds | Questions |
 |---|---:|---:|---:|
-| d3.1-nano judges the question, on the PC | 1.9 | 2.7 | 48 |
-| Qwen3.5-4B answers, on the PC | 1.3 | 8.5 | 18 |
-| gpt-6-sol answers, in the cloud | 2.0 | 4.6 | 30 |
-| From question to answer, answered on the PC | 3.2 | 10.3 | 18 |
-| From question to answer, answered in the cloud | 4.1 | 6.5 | 30 |
+| d3.1-nano judges the question, on the PC | 2.5 | 3.6 | 48 |
+| Qwen3.5-4B answers, on the PC | 1.4 | 9.3 | 18 |
+| gpt-6-sol answers, in the cloud | 2.0 | 3.9 | 30 |
+| From question to answer, answered on the PC | 3.8 | 11.4 | 18 |
+| From question to answer, answered in the cloud | 4.4 | 6.5 | 30 |
 
 A question that goes to the cloud takes about 1 second longer than one that stays: every question is scored on the PC first, and then the cloud has to answer.
 
-With both models loaded the program takes 14.0 GB of memory, 9.7 GB of it for d3.1-nano. With 8 CPU cores instead of 16, a question that stays on the PC takes 0.5 seconds longer, with the same memory ([figures](docs/MODELS.md#where-the-three-models-run)).
+With both models loaded the program takes 9.0 GB of memory. With 8 CPU cores instead of 16, a question that stays on the PC takes 0.5 seconds longer, with the same memory ([figures](docs/MODELS.md#where-the-three-models-run)).
+
+**What d3.1-nano, the model that judges, takes by itself.** It has a process of its own; these figures were read from Windows for that process:
+
+| Where it runs | Memory, GB | GPU memory, GB | CPU of the PC while it judges | Seconds per question, median |
+|---|---:|---:|---:|---:|
+| laptop, RTX A2000 GPU, INT4 version | 1.9 | 2.8 | 11% | 0.4 |
+| laptop, i7-11370H with 4 cores, no GPU used | 4.9 | none | 45% | 5.9 |
+| server, EPYC 7763 with 16 cores, no GPU | 4.7 | none | 49% | 2.5 |
+
+It uses the CPU only while it judges, and 0% the rest of the time. Without a GPU it then keeps every physical core busy, which is about half of the CPU when counted in threads.
 
 For every answer, Foundry Local reserves memory for the longest context the model allows. For the 262,144 tokens of Qwen3.5-4B that is 17.2 GB, and the peak was 21.4 GB. [`localfirst/engines.py`](localfirst/engines.py) registers the same files with a context of 8,192 tokens: the peak falls to 4.8 GB, and a short answer takes 0.6 seconds instead of 2.8. All 120 answers stayed the same, word for word. The price is a limit: question and answer together may have 8,192 tokens, which `context_tokens` in `config.json` can raise.
 
@@ -142,8 +152,8 @@ For every answer, Foundry Local reserves memory for the longest context the mode
 | Stage | Measured |
 |---|---|
 | Set up both sides with `infra/up.ps1`, in a new folder on a data-center connection | 9 minutes: Azure 4.6, Python packages 3.9, 8 GB of models 0.9 |
-| Load the two on-device models | 26 seconds; about 2 minutes the first time after a restart of the PC |
-| Judge a question and answer it, median | 4.0 seconds; the longest took 10.3 |
+| Load the two on-device models | 15 seconds; about 2 minutes the first time after a restart of the PC |
+| Judge a question and answer it, median | 4.3 seconds; the longest took 11.4 |
 | Cloud calls for the 30 questions the router sent | 1,772 input and 2,146 output tokens, 2.5 US cents |
 | Cloud calls for all 48 questions | 2,506 input and 2,967 output tokens, 3.5 US cents |
 
@@ -151,7 +161,7 @@ Costs are at the list price of gpt-6-sol on 29 December 2026: Global Standard, 2
 
 ### What the test does not cover
 
-The whole chain on a laptop, where only the selector was measured; AMD GPUs and NPUs; conversations, long documents and open-ended writing; languages other than English and Chinese. The whole chain ran on 24 questions in two languages: one more or less moves a result by 2 to 4 percentage points.
+The whole chain on a laptop, where the selector was measured and the whole chain only tried with a few questions; AMD GPUs and NPUs; conversations, long documents and open-ended writing; languages other than English and Chinese. The whole chain ran on 24 questions in two languages: one more or less moves a result by 2 to 4 percentage points.
 
 ## Which selector
 
@@ -159,8 +169,8 @@ d3.1-nano is not the only open-weight model that decides instead of writing text
 
 | Selector | Separation in English, wording 1 / 2 | Separation in Chinese, wording 1 / 2 | Memory, GB | Seconds per question, median | Parameters, billion | Runs in |
 |---|---:|---:|---:|---:|---:|---:|
-| d3.1-nano (default) | 79% / 86% | 78% / 84% | 9.7 | 1.8 | 2.21 | PyTorch |
-| d3-lite | 73% / 87% | 57% / 86% | 4.3 | 0.6 | 0.85 | PyTorch |
+| d3.1-nano (default) | 79% / 86% | 78% / 84% | 4.7 | 2.5 | 2.21 | PyTorch |
+| d3-lite | 73% / 87% | 57% / 86% | 2.3 | 0.8 | 0.85 | PyTorch |
 | kev-0.8b | 69% / 78% | 58% / 68% | 1.7 | 0.5 | 0.8 | Foundry Local |
 | Vela 3.1 pico 380M | 80% / 83% | 66% / 66% | 2.0 | 0.3 | 0.38 | PyTorch |
 | Vela 3.1 fast | 76% / 85% | 53% / 61% | 2.0 | 0.3 | 0.38 | PyTorch |
@@ -169,12 +179,12 @@ d3.1-nano is not the only open-weight model that decides instead of writing text
 What to look at:
 
 - **d3.1-nano is the only one above 75% in both languages with both wordings.** That is why it is the default here.
-- **d3-lite needs less than half the memory and a third of the time, but it depends on the wording and on the order of the options.** In Chinese it reaches 86% with one wording and 57% with the other. When it reads the two options in both orders and the scores are averaged, its separation on 288 questions rises from 57% to 71%, and the time doubles. When memory is short, install it with `./infra/up.ps1 -Selector d3-lite`, which sets both orders and the cut-off that belongs to them; the whole program then takes 8.4 GB instead of 14.0.
+- **d3-lite needs less than half the memory and a third of the time, but it depends on the wording and on the order of the options.** In Chinese it reaches 86% with one wording and 57% with the other. When it reads the two options in both orders and the scores are averaged, its separation on 288 questions rises from 57% to 71%, and the time doubles. When memory is short, install it with `./infra/up.ps1 -Selector d3-lite`, which sets both orders and the cut-off that belongs to them; the whole program then takes 6.6 GB instead of 9.0.
 - **Larger is not always better.** d3-mini and d3-flash of the same family have more parameters and lower published scores than d3.1-nano; they need more memory and are probably slower on a CPU. All sizes: [the other sizes](docs/MODELS.md#the-other-sizes).
 - **kev-0.8b comes with Foundry Local**: Microsoft publishes it in the catalog, so it needs neither PyTorch nor a second download source, and it takes 1.7 GB. It told hard from easy less well, above all in Chinese.
 - **Vela 3.1 pico 380M is an option for English only**: 80% and 83% with 2.0 GB of memory and 0.3 seconds. In Chinese it stays at 66%, and the other two Vela 3.1 models between 53% and 62%.
 
-Memory and seconds are those of each selector alone in its own process; inside the whole program d3.1-nano took 1.9 seconds. With the 24 questions per language of this table, differences of 10 to 20 percentage points between two selectors can be chance.
+Memory and seconds are those of each selector alone in its own process; inside the whole program d3.1-nano took 2.5 seconds. With the 24 questions per language of this table, differences of 10 to 20 percentage points between two selectors can be chance.
 
 ## Steps
 
@@ -185,7 +195,7 @@ These steps set up the router on your own PC, with a cloud model in your own sub
 | 1 | your PC | get the code, sign in and run the offline tests | `git clone`, `az login`, `python -m unittest discover -s tests` | 2 minutes |
 | 2 | your PC and Azure | set up both sides | `./infra/up.ps1 -ResourceGroup <name>` | 9 minutes on a fast connection; 8 GB of downloads |
 | 3 | your PC | check it | `./infra/verify.ps1` | 1 minute; 3 the first time after a restart |
-| 4 | your PC | ask questions | `& $python -m localfirst` | 4.0 seconds per question, after loading |
+| 4 | your PC | ask questions | `& $python -m localfirst` | 4.3 seconds per question, after loading |
 | 5 | your PC | set the cut-off for your own questions | `& $python tools/collect.py`, then `& $python tools/calibrate.py` | 7 seconds per question and language |
 | 6 | Azure and your PC | remove it | `./infra/down.ps1 -RemoveLocal` | 15 seconds for the PC; a few minutes for Azure, not timed |
 
@@ -193,7 +203,7 @@ In every command, replace `<name>` with a name for your resource group, such as 
 
 Prerequisites:
 
-- **PC.** Windows 11 on x64, 24 GB of memory or more when there is no GPU, and 15 GB of free disk space. Tested with 8 and 16 physical cores. With an NVIDIA GPU of 4 GB or more the selector runs there and needs less of the PC's memory. Foundry Local and PyTorch also publish packages for Windows on Arm; that was not tested.
+- **PC.** Windows 11 on x64 and 15 GB of free disk space. Without a GPU the program takes about 9 GB of memory, so a PC with 24 GB is a good choice; 16 GB was not tested. Tested with 8 and 16 physical cores. With an NVIDIA GPU of 4 GB or more the selector runs there and needs less of the PC's memory. Foundry Local and PyTorch also publish packages for Windows on Arm; that was not tested.
 - **Roles.** Step 2 creates a resource group, a Foundry resource and a role assignment, which needs Owner, or Contributor together with Role Based Access Control Administrator, on the subscription. Tested as Owner. With a deployment you already have, the role Cognitive Services OpenAI User on its resource is enough.
 - **Quota.** 50 thousand tokens per minute of Global Standard quota for gpt-6-sol. Step 2 checks it before it creates anything; `-Capacity` asks for less.
 - **Region.** Any region that offers gpt-6-sol. Tested in Sweden Central only.
@@ -319,7 +329,7 @@ time      selector 1.8 s, answer 0.6 s
 8
 ```
 
-Loading the two on-device models takes 26 seconds, and about 2 minutes the first time after a restart, so start the program without a question to ask several in a row, as in [result 1](#result-1-the-three-parts-work-as-one-program). d3.1-nano has a process of its own (`python -m localfirst.selector`): it loads at the same time as Qwen3.5-4B, and Task Manager shows how much CPU and memory it takes by itself. `--keep-on-device` never contacts the cloud, and `--json` prints one JSON object per answer. In your own program, `open_router()` asks Entra ID for a sign-in token once when it starts; no question is in that request. If every question is to stay on the PC, `open_router(sign_in=False)` leaves it out.
+Loading the two on-device models takes 15 seconds, and about 2 minutes the first time after a restart, so start the program without a question to ask several in a row, as in [result 1](#result-1-the-three-parts-work-as-one-program). d3.1-nano has a process of its own (`python -m localfirst.selector`): it loads at the same time as Qwen3.5-4B, and Task Manager shows how much CPU and memory it takes by itself. `--keep-on-device` never contacts the cloud, and `--json` prints one JSON object per answer. In your own program, `open_router()` asks Entra ID for a sign-in token once when it starts; no question is in that request. If every question is to stay on the PC, `open_router(sign_in=False)` leaves it out.
 
 In your own program, load the router once and keep it. Save this as `example.py` in this folder and run `& $python example.py`:
 

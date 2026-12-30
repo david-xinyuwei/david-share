@@ -83,7 +83,7 @@
   },
   {
    "file": "images/architecture-en.png",
-   "sha256": "ae967eb1aaf84685ef879196940c23603a50dae47b0c3c72dcf023d05e447439",
+   "sha256": "29c053e634a44b675859df2e10f49f211b32f3ed264d1ed99e88aedbb9d46f59",
    "pixels": [
     2360,
     1280
@@ -95,7 +95,7 @@
   },
   {
    "file": "images/test-topology-en.png",
-   "sha256": "7904ebe4fb4255a70d9d03536548624725c46b74d9a085c61f09bce04c979f67",
+   "sha256": "e90fac53ef831f4756881fcbc276c899da427e680353929b25fdea258679292f",
    "pixels": [
     2360,
     1248
@@ -121,7 +121,7 @@
   },
   {
    "file": "images/architecture-zh.png",
-   "sha256": "7663a814a58f6f455dd6d4dc2bc0045d058a41a22871a3ad402f9e9d4f7afdc0",
+   "sha256": "beb303c79ce506b7de50bbf0ebf7948dcd8565abe0d44e0b28134eb14716c18a",
    "pixels": [
     2360,
     1280
@@ -133,7 +133,7 @@
   },
   {
    "file": "images/test-topology-zh.png",
-   "sha256": "d8f46b2dae4bfe06ff1b63d78a8d235b14f219b11c6409236a3a967ff19f2c2a",
+   "sha256": "3322c644dd19f82e5d0b108d32694414839f3e5683e642e2591590fc88656371",
    "pixels": [
     2360,
     1248

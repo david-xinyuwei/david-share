@@ -76,7 +76,8 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 ```
 
 - **Results 2 and 3** come from `selector.jsonl` and `on_device.jsonl` through `tools/calibrate.py`; the cut-off of the puzzles from the same two runs with `--questions data/puzzles.jsonl`, saved as `selector_puzzles.jsonl` and `on_device_puzzles.jsonl`.
-- **Results 4 and 6 and the cost** come from `on_device.jsonl`, `router.jsonl` and `cloud.jsonl`, which hold the answer, the time and the tokens of every question. Memory was read from Windows as the working set of the process, during the router run.
+- **Results 4 and 6 and the cost** come from `on_device.jsonl`, `router.jsonl` and `cloud.jsonl`, which hold the answer, the time and the tokens of every question. Memory was read from Windows as the working set of the two processes together, during the router run. The CPU and memory of d3.1-nano alone were read from its own process while it was asked questions; they are in `usage.json`. Memory is the working set, which includes what is shared with other programs, and 1 GB is 1,000 MB. Task Manager shows only the private part by default and counts 1,024 MB, so its figures are smaller.
+- **Time and memory** come from `router_time.jsonl`: on 30 December the same 48 questions went through the program as it is now, at high priority, so that other programs on the same machine did not slow it. Every score, every place and every right or wrong answer is the same as on 29 December. The right answers, the tokens and the cost still come from `router.jsonl`, the run of 29 December.
 - **The comparison of selectors** uses the scores in `data/measured/selectors/`. To run d3-lite yourself, download it with `tools/get_selector.py --model d3-lite --to <folder>`, point `selector_path` to it and repeat the first line. kev-0.8b was asked through `DecisionSession` of the Foundry Local SDK and the Vela 3.1 models through the Python file in their own download; this repository holds their scores, not a script for them.
 - **The 240 public questions** can be measured again with the commands below. `public/` holds the results: question numbers, scores and whether the answer was right, but not the text of the questions.
 
@@ -93,11 +94,11 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 - **The figures for llama.cpp** come from its `llama-server`, build b13793, with 8 threads and a context of 8,192 tokens, asked through `/v1/systemone`. `llama_cpp/` holds the score and the time of every question. d3-nano came as the authors' own GGUF file; d3-lite was converted with llama.cpp's `convert_hf_to_gguf.py`.
 - **The figures** of all of these are collected in [`summary.json`](../data/measured/summary.json).
 
-d3.1-nano gave exactly the same 48 scores when the run was repeated. The runs used Transformers 5.17.0 and huggingface_hub 1.33.0. `requirements.txt` installs 5.25.0 and 2.8.0 instead, because Transformers before 5.25.0 has a [security advisory](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6) about its `serve` command, which this program does not use; with the newer versions d3.1-nano and d3-lite again gave exactly the same scores.
+d3.1-nano gave exactly the same 48 scores when the run was repeated. The runs of 29 December used Transformers 5.17.0 and huggingface_hub 1.33.0. `requirements.txt` installs 5.25.0 and 2.8.0 instead, because Transformers before 5.25.0 has a [security advisory](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6) about its `serve` command, which this program does not use; with the newer versions d3.1-nano and d3-lite again gave exactly the same scores.
 
 ## What has not been tested
 
-- The whole chain on a laptop, where only the selector was measured. AMD GPUs, NPUs, Windows on Arm, macOS and Linux.
+- The 48 questions through the whole chain on a laptop: the selector was measured there, the whole chain only tried with a few questions. AMD GPUs, NPUs, Windows on Arm, macOS and Linux.
 - Several questions at the same time, long documents, and conversations: every question is judged and answered on its own.
 - Languages other than English and Chinese.
 - Deleting the Azure resources with `infra/down.ps1`: only its preview, `-WhatIf`, was run. Removing the folder on the PC with `-RemoveLocal` was run and works.

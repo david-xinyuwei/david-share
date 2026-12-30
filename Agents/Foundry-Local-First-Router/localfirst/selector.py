@@ -39,6 +39,29 @@ def asked(both_orders: bool) -> dict:
     return {"place": QUESTION, "turned": turned} if both_orders else {"place": QUESTION}
 
 
+def calculate_in_fp32(backbone) -> None:
+    """For a CPU. Most CPUs only emulate BF16, the format the weights ship in, and are several times faster in FP32. All weights in
+    FP32 would take twice the memory, so they stay in BF16 and every layer converts its own while it runs. The scores are the same."""
+    from torch import nn
+
+    class Linear(nn.Linear):
+        def forward(self, x):
+            return nn.functional.linear(x, self.weight.float(), None if self.bias is None else self.bias.float())
+
+    class Embedding(nn.Embedding):
+        def forward(self, ids):
+            return super().forward(ids).float()
+
+    backbone.visual = None  # the part that reads pictures
+    for module in backbone.modules():
+        if type(module) in (nn.Linear, nn.Embedding):
+            module.__class__ = Linear if type(module) is nn.Linear else Embedding
+        else:
+            for tensor in (*module.parameters(recurse=False), *module.buffers(recurse=False)):
+                if tensor.is_floating_point():
+                    tensor.data = tensor.data.float()
+
+
 class D3Selector:
     def __init__(self, path: str | Path, threads: int | None = None, both_orders: bool = False):
         """both_orders asks with the two places in either order and averages. d3-lite needs that; d3.1-nano gains about one point."""
@@ -71,8 +94,7 @@ class D3Selector:
 
         self._model = AutoModel.from_pretrained(str(path), trust_remote_code=True)
         if not self.on_gpu:
-            # Most CPUs only emulate BF16, the format the weights ship in. FP32 needs twice the memory and is several times faster.
-            self._model.runtime.backbone.float()
+            calculate_in_fp32(self._model.runtime.backbone)
 
     def p_cloud(self, question: str) -> float:
         answers = self._model.system_one(state=question, questions=self._questions)["answers"].values()

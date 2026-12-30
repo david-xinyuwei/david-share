@@ -312,7 +312,7 @@ class Pages(unittest.TestCase):
 
     def test_the_tables_of_the_models_page(self):
         read = lambda path: json.loads(path.read_text(encoding="utf-8"))
-        expected = [[f"{m['parameters_billion']:.2f}", f"{m['weights_GB']:.1f}", f"{4 * m['parameters_billion']:.1f}", m["score"]]
+        expected = [[f"{m['parameters_billion']:.2f}", f"{m['weights_GB']:.1f}", m["score"]]
                     for m in read(ROOT / "data" / "model_family.json")["models"]]
         expected += [[str(c[k]) for k in ("judge_median_s", "judge_longest_s", "answer_median_s", "both_median_s", "peak_GB")] for c in read(MEASURED / "cpu_cores.json")]
         for file in sorted((MEASURED / "llama_cpp").glob("*.jsonl")):

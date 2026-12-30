@@ -76,7 +76,8 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 ```
 
 - **结果 2 和 3** 由 `tools/calibrate.py` 根据 `selector.jsonl` 和 `on_device.jsonl` 算出；生成题的分数线来自同样的两次运行，加上 `--questions data/puzzles.jsonl`，存为 `selector_puzzles.jsonl` 和 `on_device_puzzles.jsonl`。
-- **结果 4、6 和费用** 来自 `on_device.jsonl`、`router.jsonl` 和 `cloud.jsonl`，里面有每道题的答案、用时和 token 数。内存是在路由器那次运行中，从 Windows 读到的这个进程占用的物理内存。
+- **结果 4、6 和费用** 来自 `on_device.jsonl`、`router.jsonl` 和 `cloud.jsonl`，里面有每道题的答案、用时和 token 数。内存是在路由器那次运行中，从 Windows 读到的两个进程一共占用的物理内存。d3.1-nano 自己的 CPU 和内存，是单独问它题目时从它那个进程读到的，在 `usage.json`。内存是工作集，包括和别的程序共享的部分，1 GB 按 1,000 MB 算；任务管理器默认只算私有的部分，1 GB 按 1,024 MB 算，所以显示的数会小一些。
+- **用时和内存** 来自 `router_time.jsonl`：12 月 30 日用现在的程序把同样 48 道题再跑了一遍，被测程序设为高优先级，避免同一台机器上别的程序干扰。每道题的分数、去向和对错都和 12 月 29 日那次相同；答对的题、token 数和费用仍用 `router.jsonl`，也就是 12 月 29 日那次。
 - **选择器的对比** 用的是 `data/measured/selectors/` 里的分数。想自己跑 d3-lite，用 `tools/get_selector.py --model d3-lite --to <文件夹>` 下载，把 `selector_path` 指过去，再重复第一行。kev-0.8b 是通过 Foundry Local SDK 的 `DecisionSession` 问的，Vela 3.1 是用它们自己下载包里的 Python 文件问的；本仓库只有它们的分数，没有对应的脚本。
 - **240 道公开题** 用下面几条命令重做，结果在 `public/`。那里只有题号、分数和对错，没有题目原文。
 
@@ -93,11 +94,11 @@ $python = "$HOME\.foundry-local-first-router\venv\Scripts\python.exe"
 - **llama.cpp 的数字** 来自它的 `llama-server`，版本 b13793，8 个线程，上下文 8,192 个 token，通过 `/v1/systemone` 提问。每道题的分数和用时在 `llama_cpp/`。d3-nano 用的是作者自己的 GGUF 文件；d3-lite 是用 llama.cpp 的 `convert_hf_to_gguf.py` 转换的。
 - **所有这些数字** 汇总在 [`summary.json`](../data/measured/summary.json)。
 
-重复运行一次，d3.1-nano 给出的 48 个分数完全相同。这些运行用的是 Transformers 5.17.0 和 huggingface_hub 1.33.0；`requirements.txt` 改为安装 5.25.0 和 2.8.0，因为 5.25.0 之前的 Transformers 有一条关于 `serve` 命令的[安全公告](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)，本程序没有用到这个命令。换成新版本以后，d3.1-nano 和 d3-lite 的分数仍然完全相同。
+重复运行一次，d3.1-nano 给出的 48 个分数完全相同。12 月 29 日的运行用的是 Transformers 5.17.0 和 huggingface_hub 1.33.0；`requirements.txt` 改为安装 5.25.0 和 2.8.0，因为 5.25.0 之前的 Transformers 有一条关于 `serve` 命令的[安全公告](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)，本程序没有用到这个命令。换成新版本以后，d3.1-nano 和 d3-lite 的分数仍然完全相同。
 
 ## 没有测试的内容
 
-- 整条链路在笔记本上的表现：那里只测了选择器。AMD 显卡、NPU、Arm 版 Windows、macOS 和 Linux。
+- 整条链路在笔记本上的 48 道题：那里测了选择器，整条链路只试过几道题。AMD 显卡、NPU、Arm 版 Windows、macOS 和 Linux。
 - 同时处理多个问题、长文档和多轮对话：每个问题都是单独判断、单独回答。
 - 英文和中文以外的语言。
 - 用 `infra/down.ps1` 删除 Azure 资源：只运行过它的预览 `-WhatIf`。用 `-RemoveLocal` 删除 PC 上的文件夹已经实际运行过，没有问题。
